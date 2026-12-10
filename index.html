@@ -177,6 +177,14 @@ a{color:var(--accent-ink)}
 .copy{min-height:44px;border-radius:8px;border:0;background:var(--accent);color:#0F1B2D;font-weight:600}
 .copy.alt{background:none;border:1.5px solid var(--line);color:var(--ink)}
 .send{display:flex;flex-direction:column;gap:8px}
+.calc{padding:12px 14px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:6px}
+.calc h3{font-size:17px;color:var(--muted)}
+.crow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.crow b{font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.bar{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .2s}
+.bar.over i{background:var(--warn)}
+.calc .note{font-size:13px}
 </style>
 <div class="main">
 <section class="results" aria-live="polite">
@@ -186,6 +194,15 @@ a{color:var(--accent-ink)}
 <aside class="panel plan" aria-labelledby="planH">
 <h2 id="planH">My shortlist</h2>
 <div class="tot"><div><b id="tN">0</b><span>exams picked</span></div><div id="tBwrap"><b id="tB">0</b><span>count for both</span></div></div>
+<div class="calc" id="calc" hidden>
+<h3>Credit calculator</h3>
+<div class="crow"><span>CCAF</span><b id="cC">0 SH</b></div>
+<div class="bar" role="img" id="cBarL" aria-label=""><i id="cBar"></i></div>
+<p class="note" id="cCn"></p>
+<div class="crow" id="cSrow"><span id="cSl">TESU</span><b id="cS">0 cr</b></div>
+<p class="note" id="cSn"></p>
+<p class="note" id="cOpen"></p>
+</div>
 <ol id="planList"></ol>
 <p class="note" id="planEmpty">Tap Add on any exam to build a list, then email, copy or download it for your advisor. It's saved in this browser only.</p>
 <div class="send" id="send"><button type="button" class="copy" id="mail">Email it to my advisor</button><button type="button" class="copy alt" id="copy">Copy my shortlist</button><button type="button" class="copy alt" id="dl">Download as a file</button></div>
@@ -483,7 +500,7 @@ function showAudit(r){
     var sug=suggest();if(sug.length)box.appendChild(el("p",null,"Added "+sug.length+" suggested "+(sug.length===1?"exam":"exams")+" to your shortlist: "+sug.map(function(e){return e.n;}).join(", ")+". Swap any of them below."));}
   else{st.needs=AREAS.map(function(a){return a.k;});box.appendChild(el("p",null,"Every block reads as complete, so nothing is left to test out of for this CCAF. All blocks are left on so you can still plan for your bachelor's in step 2."));}
   if(r.prog&&!p)box.appendChild(el("p",null,"The program name didn't match the list, so pick it yourself below."));
-  save();drawProg();drawNeeds();drawList();
+  save();drawProg();drawNeeds();drawList();drawPlan();
 }
 function shOf(a){return (st.prog==="1CAM"&&a.k==="pe")?"12 SH":a.sh;}
 function drawNeeds(){
@@ -493,7 +510,7 @@ function drawNeeds(){
     var b=el("button","need");b.type="button";var on=st.needs.indexOf(a.k)>-1;b.setAttribute("aria-pressed",on?"true":"false");
     var c=el("span","box","✓");c.setAttribute("aria-hidden","true");b.appendChild(c);
     var w=el("span");w.appendChild(el("b",null,a.n));w.appendChild(document.createTextNode(" "));w.appendChild(el("small",null,shOf(a)));b.appendChild(w);
-    b.addEventListener("click",function(){var i=st.needs.indexOf(a.k);if(i>-1)st.needs.splice(i,1);else st.needs.push(a.k);st.rem=null;save();drawNeeds();drawList();});
+    b.addEventListener("click",function(){var i=st.needs.indexOf(a.k);if(i>-1)st.needs.splice(i,1);else st.needs.push(a.k);st.rem=null;save();drawNeeds();drawList();drawCalc();});
     box.appendChild(b);
   });
 }
@@ -537,6 +554,7 @@ function drawPlan(){
     var li=el("li");li.appendChild(el("span",null,e.t+" "+e.n));var b=el("button",null,"Remove");b.type="button";b.setAttribute("aria-label","Remove "+e.t+" "+e.n);
     b.addEventListener("click",function(){st.plan.splice(st.plan.indexOf(id),1);save();drawList();drawPlan();});li.appendChild(b);ol.appendChild(li);});
   document.getElementById("tN").textContent=st.plan.length;document.getElementById("tB").textContent=both;
+  drawCalc();
   document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("send").hidden=st.plan.length===0;
 }
 var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","Introductory Sociology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
@@ -601,9 +619,25 @@ document.getElementById("aiBtn").addEventListener("click",function(){
   try{navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied. Paste it into your AI tool, then attach your documents.";},manual);}catch(e){manual();}
 });
 document.getElementById("aiDet").addEventListener("toggle",function(){if(this.open)document.getElementById("aiText").value=buildPrompt();});
-document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});st.rem=null;save();drawNeeds();drawList();});
-document.getElementById("allOff").addEventListener("click",function(){st.needs=[];save();drawNeeds();drawList();});
+document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});st.rem=null;save();drawNeeds();drawList();drawCalc();});
+document.getElementById("allOff").addEventListener("click",function(){st.needs=[];save();drawNeeds();drawList();drawCalc();});
 document.getElementById("q").addEventListener("input",function(ev){st.q=ev.target.value;drawList();});
+function schoolCr(e){var f=info0(e);if(!f.rest)return 0;var m=f.rest.match(/\d+/);return m?+m[0]:0;}
+function drawCalc(){
+  var box=document.getElementById("calc");var ex=st.plan.map(byId).filter(Boolean);box.hidden=!ex.length;if(!ex.length)return;
+  var names=ex.map(function(e){return e.n;});var dups=ex.filter(function(e){return clash(e,names);}).length;
+  var sh=ex.length*3,over=sh>30;
+  document.getElementById("cC").textContent=sh+" of 30 SH";
+  var bar=document.getElementById("cBarL");bar.className="bar"+(over?" over":"");bar.setAttribute("aria-label",sh+" of 30 semester hours");document.getElementById("cBar").style.width=Math.min(100,sh/30*100)+"%";
+  document.getElementById("cCn").textContent=(over?"Over the cap: CCAF counts only 30 SH from exams toward one degree. ":"Counted at 3 SH per exam against CCAF's 30 SH exam cap. ")+(dups?"Your list has exams CCAF treats as duplicates, so it will credit fewer than this. ":"")+(over?"":"A few exams post more than 3 SH.");
+  var k=st.school,bach=!noBoth();document.getElementById("cSrow").hidden=!bach;document.getElementById("cSn").hidden=!bach;
+  if(bach){var yes=0,chk=0,none=0;ex.forEach(function(e){var stt=info(e).status;var c=schoolCr(e);if(stt==="both"||stt==="sch")yes+=c;else if(stt==="check")chk+=c;else none++;});
+    document.getElementById("cSl").textContent=SCHOOLS[k].n;document.getElementById("cS").textContent=yes+" cr";
+    var eq=Math.round(yes/(k==="stockton"?4:3)*10)/10;
+    document.getElementById("cSn").textContent=(yes?"About "+eq+(eq===1?" class":" classes")+" you would not have to take. ":"")+(chk?"Another "+chk+" cr if "+SCHOOLS[k].n+" still accepts the exams marked Check. ":"")+(none?none+(none===1?" exam is":" exams are")+" not on "+SCHOOLS[k].n+"'s list.":"");}
+  var open=AREAS.filter(function(a){return WANT[a.k]&&st.needs.indexOf(a.k)>-1&&!ex.some(function(e){return e.a===a.k;});}).map(function(a){return a.n;});
+  document.getElementById("cOpen").textContent=open.length?"No exam picked yet for: "+open.join(", ")+".":"Every CCAF block you switched on has at least one exam.";
+}
 function shortlistText(){
   var p=prog(),k=st.school,sn=SCHOOLS[k].n,bach=k!=="none";
   var L=["Hello,","","I am planning to take the CLEP and DSST exams below"+(bach?" toward my CCAF degree and a bachelor's at "+sn:" toward my CCAF degree")+". Could you confirm that each one will count before I test?",""];
@@ -615,6 +649,8 @@ function shortlistText(){
     L.push("   CCAF block: "+(e.a==="ox"&&!onTE(e)?"not on the exam matrix, possible elective":a.n));
     if(bach)L.push("   "+sn+": "+(f.code?f.code.replace(sn+" ","")+", "+f.rest+" ("+LABEL[f.status]+")":LABEL[f.status])+(f.line?". "+f.line:""));
     if(clash(e,st.plan.map(byId).filter(Boolean).map(function(z){return z.n;})))L.push("   Note: "+DUP[e.n]);});
+  var tot=0;st.plan.map(byId).filter(Boolean).forEach(function(e){var stt=info(e).status;if(stt==="both"||stt==="sch")tot+=schoolCr(e);});
+  L.push("","Totals by the Exam Finder's count: about "+Math.min(30,n*3)+" SH at CCAF (3 SH per exam, 30 SH cap)"+(bach&&!noBoth()?" and "+tot+" credits at "+sn:"")+".");
   L.push("","This list came from the unofficial CCAF and Bachelor's Exam Finder (humpg.github.io/exam-finder), so please correct anything that is wrong.","","Thank you,","");
   return L.join("\n");
 }
