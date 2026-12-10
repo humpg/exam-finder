@@ -126,6 +126,15 @@ a{color:var(--accent-ink)}
 .boost .go{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--accent);background:none;color:var(--accent-ink);font-weight:600}
 .boost .go:hover{background:var(--accent);color:#0F1B2D}
 .boost [role="status"]{color:var(--ink)}
+.boost .creds{grid-column:1/-1}
+.creds label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);min-height:44px;cursor:pointer}
+.creds label:first-child{border-top:0}
+.creds input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.creds label b{display:block;color:var(--ink)}
+.creds label small{display:block;font-size:13px;color:var(--muted)}
+.creds label span.cr{margin-left:auto;white-space:nowrap;font-family:var(--display);font-size:20px;color:var(--accent-ink)}
+#credList{width:100%}
+.creds a{color:var(--accent-ink)}
 .boost .warnbox{padding:8px 12px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
 .boost details{width:100%;font-size:14px;color:var(--muted)}
 .boost summary{cursor:pointer;min-height:32px}
@@ -133,7 +142,7 @@ a{color:var(--accent-ink)}
 </style>
 <section class="panel step" aria-labelledby="s3">
 <h2 id="s3"><span class="num">3</span>Get a head start (optional)</h2>
-<p class="hint">Two shortcuts. Both are starting points, so check them against your audit and your advisor.</p>
+<p class="hint">Three shortcuts. All are starting points, so check them against your audit and your advisor.</p>
 <div class="boost">
 <div>
 <h3>Suggest my exams</h3>
@@ -148,6 +157,13 @@ a{color:var(--accent-ink)}
 <p id="aiMsg" role="status"></p>
 <p class="warnbox">Your documents show personal details. Remove your name, SSN digits and birth date first, and use a personal device and account, not a government one.</p>
 <details id="aiDet"><summary>See the prompt</summary><textarea id="aiText" readonly aria-label="Prompt for your AI tool"></textarea></details>
+</div>
+<div class="creds">
+<h3>Police, fire or EMS training</h3>
+<p>Already a police officer, firefighter or EMT? TESU gives credit for some academies and certifications. Tick what you hold and the credit calculator adds it in. Amounts are the most TESU lists for training finished in the dates shown.</p>
+<div id="credList"></div>
+<p id="credNote" role="status"></p>
+<p>From TESU's <a href="https://www.tesu.edu/plr">Professional Learning Review list</a> and the <a href="https://www.nationalccrs.org/organizations/new-york-city-police">NCCRS page for the NYPD</a>, checked December 2026. TESU decides what applies to your degree. Other schools set their own rules, so ask them.</p>
 </div>
 </div>
 </section>
@@ -216,6 +232,9 @@ a{color:var(--accent-ink)}
 <p class="note" id="cCn"></p>
 <div class="crow" id="cSrow"><span id="cSl">TESU</span><b id="cS">0 cr</b></div>
 <p class="note" id="cSn"></p>
+<div class="crow" id="cTrow" hidden><span>Training at TESU</span><b id="cT">0 cr</b></div>
+<p class="note" id="cTn" hidden></p>
+<div class="crow" id="cSumrow" hidden><span>TESU total</span><b id="cSum">0 cr</b></div>
 <p class="note" id="cOpen"></p>
 </div>
 <ol id="planList"></ol>
@@ -424,9 +443,9 @@ var EX=X.map(function(r){
   return e;
 });
 var KEY="njang-exam-finder-v1";
-var st={needs:AREAS.map(function(a){return a.k;}),plan:[],tesu:"all",type:"all",q:"",school:"tesu",prog:""};
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){if(Array.isArray(s.needs)){st.needs=s.needs;if(!s.v&&st.needs.indexOf("pe")>-1&&st.needs.indexOf("ox")<0)st.needs.push("ox");}if(Array.isArray(s.plan))st.plan=s.plan.filter(function(id){return EX.some(function(e){return e.id===id;});});if(s.tesu)st.tesu=s.tesu;if(s.type)st.type=s.type;if(s.school&&SCHOOLS[s.school])st.school=s.school;if(s.prog&&PROGS.some(function(p){return p.c===s.prog;}))st.prog=s.prog;}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,needs:st.needs,plan:st.plan,tesu:st.tesu,type:st.type,school:st.school,prog:st.prog}));}catch(e){}}
+var st={creds:[],needs:AREAS.map(function(a){return a.k;}),plan:[],tesu:"all",type:"all",q:"",school:"tesu",prog:""};
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){if(Array.isArray(s.needs)){st.needs=s.needs;if(!s.v&&st.needs.indexOf("pe")>-1&&st.needs.indexOf("ox")<0)st.needs.push("ox");}if(Array.isArray(s.plan))st.plan=s.plan.filter(function(id){return EX.some(function(e){return e.id===id;});});if(Array.isArray(s.creds))st.creds=s.creds;if(s.tesu)st.tesu=s.tesu;if(s.type)st.type=s.type;if(s.school&&SCHOOLS[s.school])st.school=s.school;if(s.prog&&PROGS.some(function(p){return p.c===s.prog;}))st.prog=s.prog;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,creds:st.creds,needs:st.needs,plan:st.plan,tesu:st.tesu,type:st.type,school:st.school,prog:st.prog}));}catch(e){}}
 function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;}
 var LABEL={both:"Counts for both",check:"Check with TESU",only:"CCAF only",ask:"Ask Rutgers",ccaf:"Fills this CCAF block",sch:"Bachelor's yes, CCAF unconfirmed",unc:"CCAF unconfirmed"};
 function onTE(e){return !!(MATRIX_TE[st.prog]&&MATRIX_TE[st.prog].indexOf(e.n)>-1);}
@@ -583,7 +602,7 @@ function drawNeeds(){
 function seg(id,key){
   var bs=document.querySelectorAll("#"+id+" button");
   function paint(){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===st[key]?"true":"false");});}
-  bs.forEach(function(b){b.addEventListener("click",function(){st[key]=b.dataset.v;save();paint();drawNote();if(key==="school"&&DOC)showDoc();drawList();drawPlan();});});paint();
+  bs.forEach(function(b){b.addEventListener("click",function(){st[key]=b.dataset.v;save();paint();drawNote();if(key==="school"&&DOC)showDoc();if(key==="school")drawCredNote();drawList();drawPlan();});});paint();
 }
 function noBoth(){return st.school==="none"||st.school==="rutgers";}
 function drawNote(){var off=noBoth();document.getElementById("schoolNote").textContent=SCHOOLS[st.school].n+": "+SCHOOLS[st.school].note;document.getElementById("showField").hidden=off;document.getElementById("tBwrap").hidden=off;}
@@ -657,6 +676,7 @@ function buildPrompt(){
   EX.forEach(function(e){var a=AREAS.filter(function(x){return x.k===e.a;})[0];var f=info(e);var row=e.t+" "+e.n+" | "+(e.a==="ox"&&!onTE(e)?"not on the CCAF exam matrix, may count as an elective":a.n);
     if(bach)row+=" | "+(f.code?f.code.replace(sn+" ","")+", "+f.rest:"none listed")+" | "+LABEL[f.status]+(f.line?" ("+f.line+")":"");
     if(e.diff)row+=" | difficulty: "+e.diff;if(DUP[e.n])row+=" | "+DUP[e.n];L.push(row);});
+  if(myCreds().length){L.push("");L.push("PUBLIC SAFETY TRAINING I HOLD (the credit is what TESU lists as the most it gives; treat it as unconfirmed):");myCreds().forEach(function(c){L.push("- "+c[2]+": up to "+c[3]+" credits at TESU if "+c[4]+(c[5].length?". TESU courses: "+c[5].join(", "):""));});L.push("Do not recommend an exam whose TESU course is already covered by this training.");}
   var dids=Object.keys(DOCM);
   if(dids.length){L.push("");L.push("LINES THE EXAM FINDER FOUND ON MY SCHOOL DOCUMENT that match exams on the list. Use them, but check them against the documents I attach:");dids.forEach(function(id){var e=byId(id);DOCM[id].hits.forEach(function(h){L.push("- "+e.t+" "+e.n+" ("+h.what+"): "+h.line);});});}
   if(bach){L.push("");L.push("NOTE ABOUT "+sn.toUpperCase()+": "+SCHOOLS[k].note);}
@@ -690,19 +710,56 @@ document.getElementById("aiDet").addEventListener("toggle",function(){if(this.op
 document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});st.rem=null;save();drawNeeds();drawList();drawCalc();});
 document.getElementById("allOff").addEventListener("click",function(){st.needs=[];save();drawNeeds();drawList();drawCalc();});
 document.getElementById("q").addEventListener("input",function(ev){st.q=ev.target.value;drawList();});
+/* TESU credit for public safety training. [id, group, name, max credits, dates, course codes, note] */
+var CREDS=[
+ ["njpol","Police","NJ Municipal Basic Course for Police Officers",24,"finished Jan 2000 to Nov 2029",["CRJ-1020","AOJ-1120","AOJ-1590","AOJ-1800","AOJ-2120","AOJ-2510","AOJ-2850","AOJ-2870","AOJ-3020"],"Send your academy certificate or transcript."],
+ ["njsp","Police","NJ State Police basic training",38,"finished Apr 2019 to Mar 2029",["AOJ-1420","AOJ-2120","AOJ-2210","AOJ-1120","AOJ-1130","AOJ-1160","AOJ-2510","AOJ-2870","AOJ-1270","AOJ-1010","AOJ-1280","AOJ-1800","AOJ-1140","AOJ-2880"],"38 is the basic training rows added up. TESU lists up to 44 with advanced courses."],
+ ["papd","Police","Port Authority Police basic course",30,"finished Oct 2013 to Oct 2028",["AOJ-1090","AOJ-2510","AOJ-3999","HLS-2000","AOJ-1120","AOJ-2130","AOJ-4800","AOJ-1800","AOJ-1140","AOJ-2999","AOJ-1580"],""],
+ ["nypd","Police","NYPD Police Academy (Recruit Academic Program)",45,"classes from Jan 2024 on",[],"A recommendation from NCCRS, which TESU accepts: 16 lower-level and 29 upper-level credits. Earlier classes were recommended for less, about 33 to 36."],
+ ["njff1","Fire","NJ Firefighter I",3,"finished Mar 2013 to Feb 2028",["FIS-1010"],"From a NJ county fire academy or equivalent."],
+ ["nremt","EMS","National Registry EMT (NREMT)",8,"certified Aug 2023 to Jul 2028",["BIO-1200","BIO-1020","HEA-1900","APS-1000"],"Certified 2005 to Jul 2023: up to 6 instead. TESU credits this or a state EMT card, not both."],
+ ["njemt","EMS","NJ EMT certification",6,"certified Jul 2005 to Jul 2023",["BIO-2060","BIO-1110","BIO-1260","HUS-2020","COM-2030"],"TESU credits this or the National Registry EMT, not both."],
+ ["njpara","EMS","NJ Paramedic (EMT-P)",16,"certified Jan 1974 to Jul 2014",["BIO-2110","HEA-1910","HEA-2810","HEA-2910","HEA-2920","HEA-2930","HEA-2940"],"Newer paramedics: send your program's college transcript instead."]
+];
+function credById(id){return CREDS.filter(function(c){return c[0]===id;})[0];}
+function myCreds(){return (st.creds||[]).map(credById).filter(Boolean);}
+function credTotal(){var cs=myCreds(),t=0,ems=0;cs.forEach(function(c){if(c[0]==="nremt"||c[0]==="njemt")ems=Math.max(ems,c[3]);else t+=c[3];});return t+ems;}
+function credOverlaps(){var codes={};myCreds().forEach(function(c){c[5].forEach(function(k){codes[k]=c[2];});});var out=[];
+  st.plan.map(byId).filter(Boolean).forEach(function(e){(e.code.match(/[A-Z]{3}-\d{4}/g)||[]).forEach(function(k){if(codes[k])out.push(e.t+" "+e.n+" ("+k+", already in "+codes[k]+")");});});return out;}
+function drawCreds(){
+  var box=document.getElementById("credList");box.textContent="";var grp="";
+  CREDS.forEach(function(c){
+    var lab=el("label");var cb=document.createElement("input");cb.type="checkbox";cb.checked=(st.creds||[]).indexOf(c[0])>-1;
+    cb.addEventListener("change",function(){st.creds=st.creds||[];var i=st.creds.indexOf(c[0]);if(cb.checked&&i<0)st.creds.push(c[0]);if(!cb.checked&&i>-1)st.creds.splice(i,1);save();drawCredNote();drawCalc();});
+    lab.appendChild(cb);var w=el("span");w.appendChild(el("b",null,c[1]+": "+c[2]));w.appendChild(el("small",null,"Up to "+c[3]+" credits if "+c[4]+". "+c[6]));lab.appendChild(w);lab.appendChild(el("span","cr",c[3]+" cr"));box.appendChild(lab);
+  });drawCredNote();
+}
+function drawCredNote(){
+  var n=document.getElementById("credNote"),cs=myCreds();if(!cs.length){n.textContent="";return;}
+  var t=credTotal();var msg="Up to "+t+" TESU credits from training.";
+  if(cs.some(function(c){return c[0]==="nremt";})&&cs.some(function(c){return c[0]==="njemt";}))msg+=" Only the larger of your two EMT credentials is counted.";
+  if(cs.filter(function(c){return c[1]==="Police";}).length>1)msg+=" Two police academies cover many of the same courses, so expect less than the sum.";
+  if(st.school!=="tesu")msg+=" These are TESU's numbers. Switch the school in step 2 to TESU to see them in the calculator, or ask "+(st.school==="none"?"your school":SCHOOLS[st.school].n)+" what it gives.";
+  n.textContent=msg;
+}
 function schoolCr(e){var f=info0(e);if(!f.rest)return 0;var m=f.rest.match(/\d+/);return m?+m[0]:0;}
 function drawCalc(){
-  var box=document.getElementById("calc");var ex=st.plan.map(byId).filter(Boolean);box.hidden=!ex.length;if(!ex.length)return;
+  var box=document.getElementById("calc");var ex=st.plan.map(byId).filter(Boolean);var any=ex.length||(st.school==="tesu"&&credTotal()>0);box.hidden=!any;if(!any)return;
   var names=ex.map(function(e){return e.n;});var dups=ex.filter(function(e){return clash(e,names);}).length;
   var sh=ex.length*3,over=sh>30;
   document.getElementById("cC").textContent=sh+" of 30 SH";
   var bar=document.getElementById("cBarL");bar.className="bar"+(over?" over":"");bar.setAttribute("aria-label",sh+" of 30 semester hours");document.getElementById("cBar").style.width=Math.min(100,sh/30*100)+"%";
   document.getElementById("cCn").textContent=(over?"Over the cap: CCAF counts only 30 SH from exams toward one degree. ":"Counted at 3 SH per exam against CCAF's 30 SH exam cap. ")+(dups?"Your list has exams CCAF treats as duplicates, so it will credit fewer than this. ":"")+(over?"":"A few exams post more than 3 SH.");
-  var k=st.school,bach=!noBoth();document.getElementById("cSrow").hidden=!bach;document.getElementById("cSn").hidden=!bach;
+  var yesCr=0;var k=st.school,bach=!noBoth();document.getElementById("cSrow").hidden=!bach;document.getElementById("cSn").hidden=!bach;
   if(bach){var yes=0,chk=0,none=0;ex.forEach(function(e){var stt=info(e).status;var c=schoolCr(e);if(stt==="both"||stt==="sch")yes+=c;else if(stt==="check")chk+=c;else none++;});
-    document.getElementById("cSl").textContent=SCHOOLS[k].n;document.getElementById("cS").textContent=yes+" cr";
+    yesCr=yes;document.getElementById("cSl").textContent=SCHOOLS[k].n+(st.school==="tesu"&&credTotal()?" from exams":"");document.getElementById("cS").textContent=yes+" cr";
     var eq=Math.round(yes/(k==="stockton"?4:3)*10)/10;
     document.getElementById("cSn").textContent=(yes?"About "+eq+(eq===1?" class":" classes")+" you would not have to take. ":"")+(chk?"Another "+chk+" cr if "+SCHOOLS[k].n+" still accepts the exams marked Check. ":"")+(none?none+(none===1?" exam is":" exams are")+" not on "+SCHOOLS[k].n+"'s list.":"");}
+  var tr=st.school==="tesu"?credTotal():0;var showT=tr>0;
+  document.getElementById("cTrow").hidden=!showT;document.getElementById("cTn").hidden=!showT;document.getElementById("cSumrow").hidden=!showT;
+  if(showT){document.getElementById("cT").textContent="up to "+tr+" cr";var ov=credOverlaps();
+    document.getElementById("cTn").textContent="From "+myCreds().map(function(c){return c[2];}).join(", ")+". Not CCAF credit."+(ov.length?" Overlap: "+ov.join("; ")+". TESU may not credit the same course twice, so check before you take that exam.":"")+((st.creds||[]).indexOf("nypd")>-1?" TESU limits credit from ACE and NCCRS sources combined, and counts CLEP and DSST in that limit, so ask an advisor how NYPD credit and exams fit together.":"");
+    document.getElementById("cSum").textContent="up to "+(yesCr+tr)+" of 120";}
   var open=AREAS.filter(function(a){return WANT[a.k]&&st.needs.indexOf(a.k)>-1&&!ex.some(function(e){return e.a===a.k;});}).map(function(a){return a.n;});
   document.getElementById("cOpen").textContent=open.length?"No exam picked yet for: "+open.join(", ")+".":"Every CCAF block you switched on has at least one exam.";
 }
@@ -717,6 +774,7 @@ function shortlistText(){
     L.push("   CCAF block: "+(e.a==="ox"&&!onTE(e)?"not on the exam matrix, possible elective":a.n));
     if(bach)L.push("   "+sn+": "+(f.code?f.code.replace(sn+" ","")+", "+f.rest+" ("+LABEL[f.status]+")":LABEL[f.status])+(f.line?". "+f.line:""));
     if(clash(e,st.plan.map(byId).filter(Boolean).map(function(z){return z.n;})))L.push("   Note: "+DUP[e.n]);});
+  if(myCreds().length){L.push("","Training I hold: "+myCreds().map(function(c){return c[2];}).join("; ")+(st.school==="tesu"?" (TESU lists up to "+credTotal()+" credits for it)":"")+".");}
   var tot=0;st.plan.map(byId).filter(Boolean).forEach(function(e){var stt=info(e).status;if(stt==="both"||stt==="sch")tot+=schoolCr(e);});
   L.push("","Totals by the Exam Finder's count: about "+Math.min(30,n*3)+" SH at CCAF (3 SH per exam, 30 SH cap)"+(bach&&!noBoth()?" and "+tot+" credits at "+sn:"")+".");
   L.push("","This list came from the unofficial CCAF and Bachelor's Exam Finder (humpg.github.io/exam-finder), so please correct anything that is wrong.","","Thank you,","");
@@ -739,7 +797,7 @@ document.getElementById("dl").addEventListener("click",function(){
 sel.addEventListener("change",function(){st.prog=sel.value;if(st.prog&&st.needs.indexOf("te")<0)st.needs.push("te");save();drawProg();drawNeeds();drawList();});})();
 document.getElementById("docFile").addEventListener("change",function(ev){var f=ev.target.files&&ev.target.files[0];if(f)readDoc(f);});
 document.getElementById("auditFile").addEventListener("change",function(ev){var f=ev.target.files&&ev.target.files[0];if(f)readAudit(f);});
-drawProg();seg("segSchool","school");seg("segTesu","tesu");seg("segType","type");drawNote();drawNeeds();drawList();drawPlan();
+drawCreds();drawProg();seg("segSchool","school");seg("segTesu","tesu");seg("segType","type");drawNote();drawNeeds();drawList();drawPlan();
 })();
 </script>
 </body>
