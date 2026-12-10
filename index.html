@@ -174,7 +174,9 @@ a{color:var(--accent-ink)}
 .tot b{display:block;font-family:var(--display);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
 .tot span{font-size:13px;color:var(--muted)}
 .plan .note{font-size:13.5px;color:var(--muted);margin:0}
-.copy{min-height:44px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.copy{min-height:44px;border-radius:8px;border:0;background:var(--accent);color:#0F1B2D;font-weight:600}
+.copy.alt{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.send{display:flex;flex-direction:column;gap:8px}
 </style>
 <div class="main">
 <section class="results" aria-live="polite">
@@ -185,8 +187,8 @@ a{color:var(--accent-ink)}
 <h2 id="planH">My shortlist</h2>
 <div class="tot"><div><b id="tN">0</b><span>exams picked</span></div><div id="tBwrap"><b id="tB">0</b><span>count for both</span></div></div>
 <ol id="planList"></ol>
-<p class="note" id="planEmpty">Tap Add on any exam to build a list to bring to your advisor. It's saved in this browser only.</p>
-<button type="button" class="copy" id="copy">Copy my shortlist</button>
+<p class="note" id="planEmpty">Tap Add on any exam to build a list, then email, copy or download it for your advisor. It's saved in this browser only.</p>
+<div class="send" id="send"><button type="button" class="copy" id="mail">Email it to my advisor</button><button type="button" class="copy alt" id="copy">Copy my shortlist</button><button type="button" class="copy alt" id="dl">Download as a file</button></div>
 <p class="note" id="copied" role="status"></p>
 <p class="note">CCAF counts up to 30 semester hours from exams toward one degree. DANTES pays for your first attempt at each exam title.</p>
 </aside>
@@ -535,7 +537,7 @@ function drawPlan(){
     var li=el("li");li.appendChild(el("span",null,e.t+" "+e.n));var b=el("button",null,"Remove");b.type="button";b.setAttribute("aria-label","Remove "+e.t+" "+e.n);
     b.addEventListener("click",function(){st.plan.splice(st.plan.indexOf(id),1);save();drawList();drawPlan();});li.appendChild(b);ol.appendChild(li);});
   document.getElementById("tN").textContent=st.plan.length;document.getElementById("tB").textContent=both;
-  document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("copy").hidden=st.plan.length===0;
+  document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("send").hidden=st.plan.length===0;
 }
 var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","Introductory Sociology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
 var DUPGROUPS=[["Biology","Natural Sciences","Principles of Physical Science I"],["College Composition (with essay)","College Composition Modular"]];
@@ -602,13 +604,32 @@ document.getElementById("aiDet").addEventListener("toggle",function(){if(this.op
 document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});st.rem=null;save();drawNeeds();drawList();});
 document.getElementById("allOff").addEventListener("click",function(){st.needs=[];save();drawNeeds();drawList();});
 document.getElementById("q").addEventListener("input",function(ev){st.q=ev.target.value;drawList();});
+function shortlistText(){
+  var p=prog(),k=st.school,sn=SCHOOLS[k].n,bach=k!=="none";
+  var L=["Hello,","","I am planning to take the CLEP and DSST exams below"+(bach?" toward my CCAF degree and a bachelor's at "+sn:" toward my CCAF degree")+". Could you confirm that each one will count before I test?",""];
+  if(p)L.push("CCAF program: "+p.n+" ("+p.c+")");
+  if(bach)L.push("Bachelor's school: "+sn);
+  L.push("","My shortlist ("+st.plan.length+(st.plan.length===1?" exam":" exams")+"):");
+  var n=0;st.plan.forEach(function(id){var e=byId(id);if(!e)return;var a=AREAS.filter(function(x){return x.k===e.a;})[0];var f=info(e);n++;
+    L.push(n+". "+e.t+" "+e.n);
+    L.push("   CCAF block: "+(e.a==="ox"&&!onTE(e)?"not on the exam matrix, possible elective":a.n));
+    if(bach)L.push("   "+sn+": "+(f.code?f.code.replace(sn+" ","")+", "+f.rest+" ("+LABEL[f.status]+")":LABEL[f.status])+(f.line?". "+f.line:""));
+    if(clash(e,st.plan.map(byId).filter(Boolean).map(function(z){return z.n;})))L.push("   Note: "+DUP[e.n]);});
+  L.push("","This list came from the unofficial CCAF and Bachelor's Exam Finder (humpg.github.io/exam-finder), so please correct anything that is wrong.","","Thank you,","");
+  return L.join("\n");
+}
+function sendMsg(t){document.getElementById("copied").textContent=t;}
 document.getElementById("copy").addEventListener("click",function(){
-  var lines=["My CLEP/DSST shortlist"];
-  st.plan.forEach(function(id){var e=EX.filter(function(x){return x.id===id;})[0];if(!e)return;var a=AREAS.filter(function(x){return x.k===e.a;})[0];
-    var f=info(e);lines.push("- "+e.t+" "+e.n+" | CCAF: "+a.n+(st.school==="none"?"":" | "+SCHOOLS[st.school].n+": "+(f.code?f.code+" ("+LABEL[f.status]+")":LABEL[f.status])));});
-  var msg=document.getElementById("copied");
-  try{navigator.clipboard.writeText(lines.join("\n")).then(function(){msg.textContent="Copied. Paste it into an email or note.";},function(){msg.textContent="Couldn't copy here. Select the list above and copy it by hand.";});}
-  catch(e){msg.textContent="Couldn't copy here. Select the list above and copy it by hand.";}
+  try{navigator.clipboard.writeText(shortlistText()).then(function(){sendMsg("Copied. Paste it into an email or note.");},function(){sendMsg("Couldn't copy here. Use Download as a file instead.");});}
+  catch(e){sendMsg("Couldn't copy here. Use Download as a file instead.");}
+});
+document.getElementById("mail").addEventListener("click",function(){
+  window.location.href="mailto:?subject="+encodeURIComponent("CLEP and DSST exams I plan to take: please confirm")+"&body="+encodeURIComponent(shortlistText());
+  sendMsg("Your email app should open with the list filled in. Add your advisor's address and your name, then send. Nothing opened? Use Copy instead.");
+});
+document.getElementById("dl").addEventListener("click",function(){
+  try{var u=URL.createObjectURL(new Blob([shortlistText()],{type:"text/plain"}));var a=document.createElement("a");a.href=u;a.download="CLEP-DSST-shortlist.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);sendMsg("Saved as CLEP-DSST-shortlist.txt. Attach it to an email or print it.");}
+  catch(e){sendMsg("Couldn't save a file here. Use Copy instead.");}
 });
 (function(){var sel=document.getElementById("prog");PROGS.forEach(function(p){var o=document.createElement("option");o.value=p.c;o.textContent=p.n;sel.appendChild(o);});sel.value=st.prog;
 sel.addEventListener("change",function(){st.prog=sel.value;if(st.prog&&st.needs.indexOf("te")<0)st.needs.push("te");save();drawProg();drawNeeds();drawList();});})();
