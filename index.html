@@ -483,11 +483,12 @@ function linesFrom(items){
   return rows.map(function(r){r.c.sort(function(a,b){return a.x-b.x;});return r.c.map(function(c){return c.s;}).join(" ").replace(/\s+/g," ").trim();});
 }
 function parseAudit(lines){
-  var out={prog:"",blocks:{},ge:{},found:false};
+  var out={prog:"",blocks:{},ge:{},found:false,ugt5:false};
   function crh(t){var n=[],m,re=/(\d+(?:\.\d+)?)\s*CRH/gi;while((m=re.exec(t)))n.push(parseFloat(m[1]));return n;}
   function block(k,t){var n=crh(t);if(!n.length)return;out.blocks[k]={req:n[n.length-1],earned:n.length>1?n[n.length-2]:0};out.found=true;}
   var GE=[["wc",/Written Communication/i],["oc",/Oral Communication/i],["ma",/Mathematics/i],["ss",/Social Science/i],["hu",/Humanities/i]];
   lines.forEach(function(L){
+    if(/UGT5000|JOURNEYMAN/i.test(L))out.ugt5=true;
     var m=L.match(/Program of Study:\s*(.+?)(?:\s+Page \d+.*)?$/i);if(m&&!out.prog)out.prog=m[1].trim();
     if(/-\s*LMMS\b/i.test(L))block("lm",L);
     else if(/-\s*General Education\b/i.test(L))block("ge",L);
@@ -538,6 +539,11 @@ function showAudit(r){
   var need=r.need.filter(function(k){return k!=="te"||hasTE;});
   st.audit={blocks:r.blocks,geNeed:["wc","oc","ma","ss","hu"].filter(function(k){return !r.ge[k];})};
   st.rem={};["lm","pe"].forEach(function(k){var b=r.blocks[k];if(b&&b.earned<b.req)st.rem[k]=b.req-b.earned;});
+  if(!r.ugt5&&r.blocks.te&&r.blocks.pe){
+    var teShort=Math.max(0,r.blocks.te.req-r.blocks.te.earned),toPe=Math.max(0,9-teShort);
+    if(st.rem.pe){st.rem.pe=Math.max(0,st.rem.pe-toPe);if(!st.rem.pe){delete st.rem.pe;need=need.filter(function(k){return k!=="pe";});}}
+    box.appendChild(el("p","todo","Your 5-level upgrade credit is not on this audit yet. It posts 9 SH to technical or program electives when you are awarded your 5-level, so the suggestions below leave room for it. If you already hold a 5-level, ask the Education Office why it is missing."));
+  }
   if(need.length){st.needs=need;box.appendChild(el("p",null,"Step 1 now shows only what you still need. Check it against your audit before you rely on it."));
     var sug=suggest();if(sug.length)box.appendChild(el("p",null,"Added "+sug.length+" suggested "+(sug.length===1?"exam":"exams")+" to your shortlist: "+sug.map(function(e){return e.n;}).join(", ")+". Swap any of them below."));}
   else{st.needs=AREAS.map(function(a){return a.k;});box.appendChild(el("p",null,"Every block reads as complete, so nothing is left to test out of for this CCAF. All blocks are left on so you can still plan for your bachelor's in step 2."));}
@@ -650,7 +656,7 @@ function drawPlan(){
   drawCalc();
   document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("send").hidden=st.plan.length===0;
 }
-var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","College Mathematics","Introductory Sociology","Introductory Psychology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
+var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","College Mathematics","Introductory Sociology","Introductory Psychology","Analyzing and Interpreting Literature","Environmental Science","Natural Sciences","Astronomy"];
 var DUPGROUPS=[["Biology","Natural Sciences","Principles of Physical Science I"],["College Composition (with essay)","College Composition Modular"]];
 var WANT={wc:1,oc:1,ma:1,ss:1,hu:1,lm:2,pe:2};
 function byId(id){return EX.filter(function(x){return x.id===id;})[0];}
