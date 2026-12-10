@@ -58,6 +58,16 @@ a{color:var(--accent-ink)}
 .audit input{font:inherit;color:var(--ink);min-height:44px;max-width:100%}
 .auditnote{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
 #auditOut{font-size:14.5px}
+.doc2{margin:16px 0 0 46px}
+@media (max-width:560px){.doc2{margin-left:0}}
+#docOut{font-size:14.5px}
+#docOut p{margin:10px 0 0}
+#docOut h4{margin:12px 0 4px;font:600 14px var(--body);letter-spacing:.5px;text-transform:uppercase}
+#docOut h4.dneed{color:var(--good)}#docOut h4.ddone{color:var(--warn)}#docOut h4.dunk{color:var(--muted)}
+#docOut ul{margin:0;padding-left:18px}
+#docOut li{margin-bottom:6px}
+#docOut q{display:block;quotes:none;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.name small.docn{color:var(--good)}.name small.docd{color:var(--warn)}
 #auditOut ul{margin:10px 0 0;padding-left:18px}
 #auditOut .ok{color:var(--good);font-weight:600}
 #auditOut .todo{color:var(--warn);font-weight:600}
@@ -100,6 +110,11 @@ a{color:var(--accent-ink)}
 <label class="field" for="q"><span>Search by name</span><input id="q" type="search" placeholder="e.g. algebra, supervision" autocomplete="off"></label>
 </div>
 <p class="schoolnote" id="schoolNote"></p>
+<div class="audit doc2">
+<label class="field" for="docFile"><span>Optional: check my school transcript or degree audit (PDF)</span><input type="file" id="docFile" accept="application/pdf,.pdf"></label>
+<p class="auditnote">For a transcript, academic evaluation or degree audit from the school picked above. The page looks for that school's course numbers and for CLEP and DSST exam names, then shows you the lines it found. It can't tell for certain what is finished, and it can't read course titles from other colleges, so use Ask your own AI in step 3 for those. The file is read on this device only. Nothing is uploaded or saved.</p>
+<div id="docOut" role="status"></div>
+</div>
 </section>
 
 <style>
@@ -128,7 +143,7 @@ a{color:var(--accent-ink)}
 </div>
 <div>
 <h3>Ask your own AI</h3>
-<p>Have a transcript or a degree evaluation from your school? This page can't read those. Copy this prompt into the AI tool you use, attach your CCAF audit and your school documents, and it will match your open bachelor's requirements to the exams listed here.</p>
+<p>Have transcripts or a degree evaluation? The check in step 2 only spots course numbers from one school. For a full match, copy this prompt into the AI tool you use, attach your CCAF audit and your school documents, and it will match your open bachelor's requirements to the exams listed here.</p>
 <button type="button" class="go" id="aiBtn">Copy a prompt for my AI</button>
 <p id="aiMsg" role="status"></p>
 <p class="warnbox">Your documents show personal details. Remove your name, SSN digits and birth date first, and use a personal device and account, not a government one.</p>
@@ -502,6 +517,57 @@ function showAudit(r){
   if(r.prog&&!p)box.appendChild(el("p",null,"The program name didn't match the list, so pick it yourself below."));
   save();drawProg();drawNeeds();drawList();drawPlan();
 }
+var DOC=null;/* lines of the school document, kept in memory only */
+var DOCM={};
+function codesFor(e){
+  var k=st.school,out=[];
+  if(k==="tesu"&&e.code){var pre="";(e.code.match(/[A-Z]{3}-\d{4}|\b\d{4}\b/g)||[]).forEach(function(c){if(c.indexOf("-")>-1){pre=c.slice(0,3);out.push([pre,c.slice(4)]);}else if(pre)out.push([pre,c]);});}
+  else if((k==="rowan"||k==="stockton")&&e.t==="CLEP"){var m=(k==="rowan"?RO:SK)[e.n];var c=m&&m[0].match(/^([A-Z]{3,4}) (\d{4,5})\b/);if(c)out.push([c[1],c[2]]);}
+  return out;
+}
+function lineState(L){
+  if(/\b(not\s+(yet\s+)?(complete|completed|fulfilled|satisfied|met|taken)|still\s+need|needed|remaining|unfulfilled|unsatisfied|incomplete|required:|missing)\b/i.test(L))return "need";
+  if(/\b(completed?|fulfilled|satisfied|earned|applied|transfer(red)?|credit\s+awarded)\b/i.test(L)||/\s(A|A-|B\+|B|B-|C\+|C|C-|CR|TR|T|P)\s*(\d+(\.\d+)?)?\s*$/.test(L)||/\s(\d\.\d{1,2})\s+(A|A-|B\+|B|B-|C\+|C|C-|CR|TR|T|P)\b/.test(L))return "done";
+  return "unk";
+}
+function matchDoc(){
+  DOCM={};if(!DOC)return;
+  var esc=function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");};
+  EX.forEach(function(e){
+    var res=[];codesFor(e).forEach(function(c){res.push([c[0]+"-"+c[1],new RegExp("\\b"+c[0]+"[\\s-]?"+c[1]+"\\b","i")]);});
+    res.push([e.t+" exam",new RegExp("\\b(CLEP|DSST|DANTES)[\\s:-]+"+esc(e.n.replace(/ \(.*$/,"")).replace(/ and /g," (and|&) ")+"\\b","i")]);
+    var hits=[];DOC.forEach(function(L){res.forEach(function(r){if(r[1].test(L)&&hits.length<3&&!hits.some(function(h){return h.line===L;}))hits.push({what:r[0],line:L.length>160?L.slice(0,157)+"...":L,state:lineState(L)});});});
+    if(hits.length){var stt=hits.some(function(h){return h.state==="need";})?"need":hits.some(function(h){return h.state==="done";})?"done":"unk";DOCM[e.id]={state:stt,hits:hits};}
+  });
+}
+function showDoc(){
+  var box=document.getElementById("docOut");box.textContent="";if(!DOC)return;
+  matchDoc();var ids=Object.keys(DOCM);var sn=SCHOOLS[st.school].n;
+  if(!ids.length){box.appendChild(el("p",null,(noBoth()?"Pick TESU, Rowan or Stockton above so the page knows which course numbers to look for. ":"")+"Nothing on this document matched "+(noBoth()?"a CLEP or DSST exam name":sn+"'s course numbers for these exams")+". If it is from a different college, or a scanned image, use Ask your own AI in step 3."));drawList();return;}
+  box.appendChild(el("p",null,"Found "+ids.length+(ids.length===1?" exam":" exams")+" whose "+(noBoth()?"name":sn+" course or name")+" appears on your document. Read each line and decide for yourself; the labels are a best guess."));
+  [["need","Looks still needed: good exams to take"],["done","Looks already done: skip these exams"],["unk","On your document: check whether it is done"]].forEach(function(g){
+    var rows=ids.filter(function(id){return DOCM[id].state===g[0];});if(!rows.length)return;
+    box.appendChild(el("h4","d"+g[0],g[1]));var ul=el("ul");
+    rows.forEach(function(id){var e=byId(id),d=DOCM[id];var li=el("li");li.appendChild(el("b",null,e.t+" "+e.n));li.appendChild(document.createTextNode(" ("+d.hits[0].what+")"));d.hits.forEach(function(h){li.appendChild(el("q",null,h.line));});ul.appendChild(li);});
+    box.appendChild(ul);});
+  box.appendChild(el("p",null,"Exams that look already done are left out of Suggest my exams, and these lines are added to the AI prompt in step 3."));
+  drawList();
+}
+function readDoc(file){
+  var box=document.getElementById("docOut");box.textContent="Reading your document...";
+  function fail(msg){DOC=null;DOCM={};box.textContent=msg;drawList();}
+  loadPdfLib(function(){
+    try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFBASE+"pdf.worker.min.js";}catch(e){}
+    file.arrayBuffer().then(function(buf){return window.pdfjsLib.getDocument({data:buf}).promise;}).then(function(doc){
+      var ps=[];for(var i=1;i<=doc.numPages;i++)ps.push(doc.getPage(i).then(function(pg){return pg.getTextContent();}).then(function(tc){return linesFrom(tc.items);}));
+      return Promise.all(ps);
+    }).then(function(pages){
+      var lines=[].concat.apply([],pages);
+      if(lines.join("").replace(/\s/g,"").length<40)return fail("This PDF has no readable text, so it is probably a scanned image. Use Ask your own AI in step 3 instead.");
+      DOC=lines;showDoc();
+    }).catch(function(){fail("Couldn't read that file. Make sure it is a PDF, or use Ask your own AI in step 3.");});
+  },function(){fail("The document reader couldn't load on this network.");});
+}
 function shOf(a){return (st.prog==="1CAM"&&a.k==="pe")?"12 SH":a.sh;}
 function drawNeeds(){
   var box=document.getElementById("needs");box.textContent="";
@@ -517,7 +583,7 @@ function drawNeeds(){
 function seg(id,key){
   var bs=document.querySelectorAll("#"+id+" button");
   function paint(){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===st[key]?"true":"false");});}
-  bs.forEach(function(b){b.addEventListener("click",function(){st[key]=b.dataset.v;save();paint();drawNote();drawList();drawPlan();});});paint();
+  bs.forEach(function(b){b.addEventListener("click",function(){st[key]=b.dataset.v;save();paint();drawNote();if(key==="school"&&DOC)showDoc();drawList();drawPlan();});});paint();
 }
 function noBoth(){return st.school==="none"||st.school==="rutgers";}
 function drawNote(){var off=noBoth();document.getElementById("schoolNote").textContent=SCHOOLS[st.school].n+": "+SCHOOLS[st.school].note;document.getElementById("showField").hidden=off;document.getElementById("tBwrap").hidden=off;}
@@ -534,7 +600,7 @@ function drawList(){
     rows.forEach(function(e){
       if(!seen[e.id]){seen[e.id]=1;shown++;}var r=el("div","exam");
       r.appendChild(el("div","type",e.t));
-      var n=el("div","name",e.n);var bits=[];if(isTE)bits.push(TE[e.id].charAt(0)==="@"?TE[e.id].slice(1):"Possible match for "+TE[e.id]+". Not confirmed by a CCAF matrix");if(DUP[e.n])bits.push(DUP[e.n]);if(OFFMATRIX[e.n])bits.push(OFFMATRIX[e.n]);if(e.diff)bits.push(e.diff);if(e.sub)bits.push(e.sub);if(bits.length)n.appendChild(el("small",null,bits.join(" · ")));r.appendChild(n);
+      var n=el("div","name",e.n);var bits=[];if(isTE)bits.push(TE[e.id].charAt(0)==="@"?TE[e.id].slice(1):"Possible match for "+TE[e.id]+". Not confirmed by a CCAF matrix");if(DUP[e.n])bits.push(DUP[e.n]);if(OFFMATRIX[e.n])bits.push(OFFMATRIX[e.n]);if(e.diff)bits.push(e.diff);if(e.sub)bits.push(e.sub);if(bits.length)n.appendChild(el("small",null,bits.join(" · ")));if(DOCM[e.id]){var dm=DOCM[e.id];n.appendChild(el("small",dm.state==="need"?"docn":dm.state==="done"?"docd":null,"Your document: "+(dm.state==="need"?"looks still needed":dm.state==="done"?"looks already done":"mentioned, check it")+" ("+dm.hits[0].what+")"));}r.appendChild(n);
       var f=info(e);var t=el("div","tesu");t.appendChild(el("span","pill "+f.status,LABEL[f.status]));t.appendChild(el("br"));
       if(f.code){t.appendChild(el("span","code",f.code));t.appendChild(document.createTextNode(" · "+f.rest));t.appendChild(el("br"));}
       t.appendChild(document.createTextNode(f.line));
@@ -557,7 +623,7 @@ function drawPlan(){
   drawCalc();
   document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("send").hidden=st.plan.length===0;
 }
-var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","Introductory Sociology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
+var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","College Mathematics","Introductory Sociology","Introductory Psychology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
 var DUPGROUPS=[["Biology","Natural Sciences","Principles of Physical Science I"],["College Composition (with essay)","College Composition Modular"]];
 var WANT={wc:1,oc:1,ma:1,ss:1,hu:1,lm:2,pe:2};
 function byId(id){return EX.filter(function(x){return x.id===id;})[0];}
@@ -568,8 +634,8 @@ function suggest(){
     var want=WANT[a.k];if(!want||st.needs.indexOf(a.k)<0)return;
     if(st.rem&&st.rem[a.k]>0)want=Math.min(5,Math.ceil(st.rem[a.k]/3));
     var have=st.plan.map(byId).filter(function(e){return e&&e.a===a.k;}).length;
-    var rows=EX.filter(function(e){return e.a===a.k&&st.plan.indexOf(e.id)<0;});
-    rows.sort(function(x,y){var px=PREF.indexOf(x.n),py=PREF.indexOf(y.n);return rank[info(x).status]-rank[info(y).status]||(px<0?99:px)-(py<0?99:py)||dr[x.diff]-dr[y.diff]||x.n.localeCompare(y.n);});
+    var rows=EX.filter(function(e){return e.a===a.k&&st.plan.indexOf(e.id)<0&&!(DOCM[e.id]&&DOCM[e.id].state==="done");});var dn=function(e){return DOCM[e.id]&&DOCM[e.id].state==="need"?0:1;};
+    rows.sort(function(x,y){var px=PREF.indexOf(x.n),py=PREF.indexOf(y.n);return rank[info(x).status]-rank[info(y).status]||dn(x)-dn(y)||(px<0?99:px)-(py<0?99:py)||dr[x.diff]-dr[y.diff]||x.n.localeCompare(y.n);});
     rows.forEach(function(e){if(have>=want||st.plan.length>=10)return;var names=st.plan.map(byId).filter(Boolean).map(function(z){return z.n;});if(clash(e,names))return;st.plan.push(e.id);added.push(e);have++;});
   });
   save();drawList();drawPlan();return added;
@@ -591,6 +657,8 @@ function buildPrompt(){
   EX.forEach(function(e){var a=AREAS.filter(function(x){return x.k===e.a;})[0];var f=info(e);var row=e.t+" "+e.n+" | "+(e.a==="ox"&&!onTE(e)?"not on the CCAF exam matrix, may count as an elective":a.n);
     if(bach)row+=" | "+(f.code?f.code.replace(sn+" ","")+", "+f.rest:"none listed")+" | "+LABEL[f.status]+(f.line?" ("+f.line+")":"");
     if(e.diff)row+=" | difficulty: "+e.diff;if(DUP[e.n])row+=" | "+DUP[e.n];L.push(row);});
+  var dids=Object.keys(DOCM);
+  if(dids.length){L.push("");L.push("LINES THE EXAM FINDER FOUND ON MY SCHOOL DOCUMENT that match exams on the list. Use them, but check them against the documents I attach:");dids.forEach(function(id){var e=byId(id);DOCM[id].hits.forEach(function(h){L.push("- "+e.t+" "+e.n+" ("+h.what+"): "+h.line);});});}
   if(bach){L.push("");L.push("NOTE ABOUT "+sn.toUpperCase()+": "+SCHOOLS[k].note);}
   L.push("");
   L.push("WHAT I WANT FROM YOU:");
@@ -669,6 +737,7 @@ document.getElementById("dl").addEventListener("click",function(){
 });
 (function(){var sel=document.getElementById("prog");PROGS.forEach(function(p){var o=document.createElement("option");o.value=p.c;o.textContent=p.n;sel.appendChild(o);});sel.value=st.prog;
 sel.addEventListener("change",function(){st.prog=sel.value;if(st.prog&&st.needs.indexOf("te")<0)st.needs.push("te");save();drawProg();drawNeeds();drawList();});})();
+document.getElementById("docFile").addEventListener("change",function(ev){var f=ev.target.files&&ev.target.files[0];if(f)readDoc(f);});
 document.getElementById("auditFile").addEventListener("change",function(ev){var f=ev.target.files&&ev.target.files[0];if(f)readAudit(f);});
 drawProg();seg("segSchool","school");seg("segTesu","tesu");seg("segType","type");drawNote();drawNeeds();drawList();drawPlan();
 })();
