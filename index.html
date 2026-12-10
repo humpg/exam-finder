@@ -103,6 +103,41 @@ a{color:var(--accent-ink)}
 </section>
 
 <style>
+.boost{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-left:46px}
+@media (max-width:560px){.boost{margin-left:0}}
+.boost>div{padding:14px 16px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.boost h3{font-size:19px}
+.boost p{margin:0;font-size:14.5px;color:var(--muted)}
+.boost .go{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--accent);background:none;color:var(--accent-ink);font-weight:600}
+.boost .go:hover{background:var(--accent);color:#0F1B2D}
+.boost [role="status"]{color:var(--ink)}
+.boost .warnbox{padding:8px 12px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
+.boost details{width:100%;font-size:14px;color:var(--muted)}
+.boost summary{cursor:pointer;min-height:32px}
+.boost textarea{width:100%;min-height:180px;margin-top:6px;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+</style>
+<section class="panel step" aria-labelledby="s3">
+<h2 id="s3"><span class="num">3</span>Get a head start (optional)</h2>
+<p class="hint">Two shortcuts. Both are starting points, so check them against your audit and your advisor.</p>
+<div class="boost">
+<div>
+<h3>Suggest my exams</h3>
+<p>Fills your shortlist with one exam for each CCAF block still switched on in step 1 (two for Leadership and Program Electives). It picks ones that also count at your school first, then the easiest. Reading your audit in step 1 does this for you.</p>
+<button type="button" class="go" id="suggest">Suggest exams for my open blocks</button>
+<p id="suggested" role="status"></p>
+</div>
+<div>
+<h3>Ask your own AI</h3>
+<p>Have a transcript or a degree evaluation from your school? This page can't read those. Copy this prompt into the AI tool you use, attach your CCAF audit and your school documents, and it will match your open bachelor's requirements to the exams listed here.</p>
+<button type="button" class="go" id="aiBtn">Copy a prompt for my AI</button>
+<p id="aiMsg" role="status"></p>
+<p class="warnbox">Your documents show personal details. Remove your name, SSN digits and birth date first, and use a personal device and account, not a government one.</p>
+<details id="aiDet"><summary>See the prompt</summary><textarea id="aiText" readonly aria-label="Prompt for your AI tool"></textarea></details>
+</div>
+</div>
+</section>
+
+<style>
 .schoolnote{margin:16px 0 0 46px;padding:10px 14px;background:var(--chip);border-radius:6px;font-size:14.5px;color:var(--muted);max-width:80ch}
 @media (max-width:560px){.schoolnote{margin-left:0}}
 .pill.ask{background:var(--warn-bg);color:var(--warn)}
@@ -441,7 +476,9 @@ function showAudit(r){
   if(p){st.prog=p.c;document.getElementById("prog").value=p.c;}
   var hasTE=Object.keys(teMatches()).length>0;
   var need=r.need.filter(function(k){return k!=="te"||hasTE;});
-  if(need.length){st.needs=need;box.appendChild(el("p",null,"Step 1 now shows only what you still need. Check it against your audit before you rely on it."));}
+  st.rem={};["lm","pe"].forEach(function(k){var b=r.blocks[k];if(b&&b.earned<b.req)st.rem[k]=b.req-b.earned;});
+  if(need.length){st.needs=need;box.appendChild(el("p",null,"Step 1 now shows only what you still need. Check it against your audit before you rely on it."));
+    var sug=suggest();if(sug.length)box.appendChild(el("p",null,"Added "+sug.length+" suggested "+(sug.length===1?"exam":"exams")+" to your shortlist: "+sug.map(function(e){return e.n;}).join(", ")+". Swap any of them below."));}
   else{st.needs=AREAS.map(function(a){return a.k;});box.appendChild(el("p",null,"Every block reads as complete, so nothing is left to test out of for this CCAF. All blocks are left on so you can still plan for your bachelor's in step 2."));}
   if(r.prog&&!p)box.appendChild(el("p",null,"The program name didn't match the list, so pick it yourself below."));
   save();drawProg();drawNeeds();drawList();
@@ -454,7 +491,7 @@ function drawNeeds(){
     var b=el("button","need");b.type="button";var on=st.needs.indexOf(a.k)>-1;b.setAttribute("aria-pressed",on?"true":"false");
     var c=el("span","box","✓");c.setAttribute("aria-hidden","true");b.appendChild(c);
     var w=el("span");w.appendChild(el("b",null,a.n));w.appendChild(document.createTextNode(" "));w.appendChild(el("small",null,shOf(a)));b.appendChild(w);
-    b.addEventListener("click",function(){var i=st.needs.indexOf(a.k);if(i>-1)st.needs.splice(i,1);else st.needs.push(a.k);save();drawNeeds();drawList();});
+    b.addEventListener("click",function(){var i=st.needs.indexOf(a.k);if(i>-1)st.needs.splice(i,1);else st.needs.push(a.k);st.rem=null;save();drawNeeds();drawList();});
     box.appendChild(b);
   });
 }
@@ -500,7 +537,69 @@ function drawPlan(){
   document.getElementById("tN").textContent=st.plan.length;document.getElementById("tB").textContent=both;
   document.getElementById("planEmpty").hidden=st.plan.length>0;document.getElementById("copy").hidden=st.plan.length===0;
 }
-document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});save();drawNeeds();drawList();});
+var PREF=["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","Introductory Sociology","Analyzing and Interpreting Literature","Environmental Science","Astronomy","Natural Sciences"];
+var DUPGROUPS=[["Biology","Natural Sciences","Principles of Physical Science I"],["College Composition (with essay)","College Composition Modular"]];
+var WANT={wc:1,oc:1,ma:1,ss:1,hu:1,lm:2,pe:2};
+function byId(id){return EX.filter(function(x){return x.id===id;})[0];}
+function clash(e,names){return DUPGROUPS.some(function(g){return g.indexOf(e.n)>-1&&names.some(function(n){return n!==e.n&&g.indexOf(n)>-1;});});}
+function suggest(){
+  var rank={both:0,ccaf:0,sch:0,check:1,ask:1,only:2,unc:2},dr={Easy:0,"":1,Moderate:2,Difficult:3};var added=[];
+  AREAS.forEach(function(a){
+    var want=WANT[a.k];if(!want||st.needs.indexOf(a.k)<0)return;
+    if(st.rem&&st.rem[a.k]>0)want=Math.min(5,Math.ceil(st.rem[a.k]/3));
+    var have=st.plan.map(byId).filter(function(e){return e&&e.a===a.k;}).length;
+    var rows=EX.filter(function(e){return e.a===a.k&&st.plan.indexOf(e.id)<0;});
+    rows.sort(function(x,y){var px=PREF.indexOf(x.n),py=PREF.indexOf(y.n);return rank[info(x).status]-rank[info(y).status]||(px<0?99:px)-(py<0?99:py)||dr[x.diff]-dr[y.diff]||x.n.localeCompare(y.n);});
+    rows.forEach(function(e){if(have>=want||st.plan.length>=10)return;var names=st.plan.map(byId).filter(Boolean).map(function(z){return z.n;});if(clash(e,names))return;st.plan.push(e.id);added.push(e);have++;});
+  });
+  save();drawList();drawPlan();return added;
+}
+function buildPrompt(){
+  var k=st.school,sn=SCHOOLS[k].n,p=prog(),L=[];
+  var bach=k!=="none";
+  L.push("I am a New Jersey Air National Guard member choosing which CLEP and DSST exams to take. DANTES pays for my first attempt at each exam. Help me pick exams that finish my CCAF associate degree"+(bach?" and also count toward a bachelor's degree at "+(k==="tesu"?"Thomas Edison State University (TESU)":k==="rutgers"?"Rutgers":sn+" University")+".":"."));
+  L.push("");
+  L.push("I am attaching: (1) my CCAF degree audit"+(bach?", and (2) my transcript or degree evaluation from "+sn+".":".")+" If "+(bach?"either one":"it")+" is missing or you cannot read part of it, tell me and ask for it. Do not guess.");
+  L.push("");
+  L.push("WHAT I STILL NEED FOR MY CCAF"+(p?" ("+p.n+")":"")+", according to the Exam Finder:");
+  var open=AREAS.filter(function(a){return st.needs.indexOf(a.k)>-1&&WANT[a.k];});
+  if(open.length)open.forEach(function(a){L.push("- "+a.n+" ("+(st.rem&&st.rem[a.k]>0?st.rem[a.k]+" SH left":shOf(a))+")");});else L.push("- Nothing selected. Work it out from my audit.");
+  L.push("Check this against my audit. If they disagree, trust the audit and tell me.");
+  if(st.plan.length){L.push("");L.push("EXAMS ALREADY ON MY SHORTLIST:");st.plan.map(byId).filter(Boolean).forEach(function(e){L.push("- "+e.t+" "+e.n);});}
+  L.push("");
+  L.push("EXAM LIST. Use only this list. Do not add exams, course numbers or credit rules from memory. Format: exam | CCAF block"+(bach?" | "+sn+" credit | status":""));
+  EX.forEach(function(e){var a=AREAS.filter(function(x){return x.k===e.a;})[0];var f=info(e);var row=e.t+" "+e.n+" | "+(e.a==="ox"&&!onTE(e)?"not on the CCAF exam matrix, may count as an elective":a.n);
+    if(bach)row+=" | "+(f.code?f.code.replace(sn+" ","")+", "+f.rest:"none listed")+" | "+LABEL[f.status]+(f.line?" ("+f.line+")":"");
+    if(e.diff)row+=" | difficulty: "+e.diff;if(DUP[e.n])row+=" | "+DUP[e.n];L.push(row);});
+  if(bach){L.push("");L.push("NOTE ABOUT "+sn.toUpperCase()+": "+SCHOOLS[k].note);}
+  L.push("");
+  L.push("WHAT I WANT FROM YOU:");
+  var i=1;
+  if(bach)L.push((i++)+". From my "+sn+" documents, list the bachelor's requirements I still have open, with credits.");
+  L.push((i++)+". For each open CCAF block, recommend the exam or exams from the list that fill it"+(bach?", choosing ones that also fill an open bachelor's requirement whenever you can":"")+".");
+  if(bach)L.push((i++)+". Then list any other exams from the list that would fill bachelor's requirements I still have open.");
+  L.push((i++)+". Give me one table in the order I should take them, easiest first: exam, CCAF block"+(bach?", "+sn+" requirement it fills":"")+", and a one-line reason.");
+  L.push((i++)+". After the table, list anything I should confirm with an advisor.");
+  L.push("");
+  L.push("RULES:");
+  L.push("- CCAF counts at most 30 semester hours from exams, and will not credit two exams the list marks as duplicates.");
+  L.push("- If the status is not \"Counts for both\", say so plainly next to the exam.");
+  L.push("- If something is not on the list or not in my documents, answer \"ask your advisor\" instead of guessing.");
+  L.push("- This is a planning aid. I will confirm every exam with my education office"+(bach?" and "+sn:"")+" before I test.");
+  return L.join("\n");
+}
+document.getElementById("suggest").addEventListener("click",function(){
+  var msg=document.getElementById("suggested");
+  if(!st.needs.some(function(k){return WANT[k];})){msg.textContent="Switch on at least one CCAF block in step 1 first.";return;}
+  var a=suggest();msg.textContent=a.length?"Added "+a.length+(a.length===1?" exam":" exams")+" to your shortlist: "+a.map(function(e){return e.n;}).join(", ")+". Swap any of them in the list below.":"Your shortlist already covers every open block.";
+});
+document.getElementById("aiBtn").addEventListener("click",function(){
+  var t=buildPrompt(),msg=document.getElementById("aiMsg"),box=document.getElementById("aiText");box.value=t;
+  function manual(){document.getElementById("aiDet").open=true;box.focus();box.select();msg.textContent="Couldn't copy here. The prompt is selected below, so copy it by hand.";}
+  try{navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied. Paste it into your AI tool, then attach your documents.";},manual);}catch(e){manual();}
+});
+document.getElementById("aiDet").addEventListener("toggle",function(){if(this.open)document.getElementById("aiText").value=buildPrompt();});
+document.getElementById("allOn").addEventListener("click",function(){st.needs=AREAS.map(function(a){return a.k;});st.rem=null;save();drawNeeds();drawList();});
 document.getElementById("allOff").addEventListener("click",function(){st.needs=[];save();drawNeeds();drawList();});
 document.getElementById("q").addEventListener("input",function(ev){st.q=ev.target.value;drawList();});
 document.getElementById("copy").addEventListener("click",function(){
