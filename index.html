@@ -215,6 +215,10 @@ a{color:var(--accent-ink)}
 .bar{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .2s}
 .bar.over i{background:var(--warn)}
+.bar.two{display:flex}
+.bar.two i{border-radius:0}
+.bar.two #cDbar2{background:var(--good)}
+.crow.small b{font-size:18px;color:var(--muted)}
 .calc .note{font-size:13px}
 </style>
 <div class="main">
@@ -227,7 +231,10 @@ a{color:var(--accent-ink)}
 <div class="tot"><div><b id="tN">0</b><span>exams picked</span></div><div id="tBwrap"><b id="tB">0</b><span>count for both</span></div></div>
 <div class="calc" id="calc" hidden>
 <h3>Credit calculator</h3>
-<div class="crow"><span>CCAF</span><b id="cC">0 SH</b></div>
+<div class="crow" id="cDrow" hidden><span>CCAF degree</span><b id="cD"></b></div>
+<div class="bar two" role="img" id="cDbarL" aria-label="" hidden><i id="cDbar"></i><i id="cDbar2"></i></div>
+<p class="note" id="cDn" hidden></p>
+<div class="crow"><span id="cCl">CCAF from exams</span><b id="cC">0 SH</b></div>
 <div class="bar" role="img" id="cBarL" aria-label=""><i id="cBar"></i></div>
 <p class="note" id="cCn"></p>
 <div class="crow" id="cSrow"><span id="cSl">TESU</span><b id="cS">0 cr</b></div>
@@ -444,8 +451,8 @@ var EX=X.map(function(r){
 });
 var KEY="njang-exam-finder-v1";
 var st={creds:[],needs:AREAS.map(function(a){return a.k;}),plan:[],tesu:"all",type:"all",q:"",school:"tesu",prog:""};
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){if(Array.isArray(s.needs)){st.needs=s.needs;if(!s.v&&st.needs.indexOf("pe")>-1&&st.needs.indexOf("ox")<0)st.needs.push("ox");}if(Array.isArray(s.plan))st.plan=s.plan.filter(function(id){return EX.some(function(e){return e.id===id;});});if(Array.isArray(s.creds))st.creds=s.creds;if(s.tesu)st.tesu=s.tesu;if(s.type)st.type=s.type;if(s.school&&SCHOOLS[s.school])st.school=s.school;if(s.prog&&PROGS.some(function(p){return p.c===s.prog;}))st.prog=s.prog;}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,creds:st.creds,needs:st.needs,plan:st.plan,tesu:st.tesu,type:st.type,school:st.school,prog:st.prog}));}catch(e){}}
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){if(Array.isArray(s.needs)){st.needs=s.needs;if(!s.v&&st.needs.indexOf("pe")>-1&&st.needs.indexOf("ox")<0)st.needs.push("ox");}if(Array.isArray(s.plan))st.plan=s.plan.filter(function(id){return EX.some(function(e){return e.id===id;});});if(Array.isArray(s.creds))st.creds=s.creds;if(s.audit&&s.audit.blocks)st.audit=s.audit;if(s.tesu)st.tesu=s.tesu;if(s.type)st.type=s.type;if(s.school&&SCHOOLS[s.school])st.school=s.school;if(s.prog&&PROGS.some(function(p){return p.c===s.prog;}))st.prog=s.prog;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,audit:st.audit||null,creds:st.creds,needs:st.needs,plan:st.plan,tesu:st.tesu,type:st.type,school:st.school,prog:st.prog}));}catch(e){}}
 function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;}
 var LABEL={both:"Counts for both",check:"Check with TESU",only:"CCAF only",ask:"Ask Rutgers",ccaf:"Fills this CCAF block",sch:"Bachelor's yes, CCAF unconfirmed",unc:"CCAF unconfirmed"};
 function onTE(e){return !!(MATRIX_TE[st.prog]&&MATRIX_TE[st.prog].indexOf(e.n)>-1);}
@@ -529,6 +536,7 @@ function showAudit(r){
   if(p){st.prog=p.c;document.getElementById("prog").value=p.c;}
   var hasTE=Object.keys(teMatches()).length>0;
   var need=r.need.filter(function(k){return k!=="te"||hasTE;});
+  st.audit={blocks:r.blocks,geNeed:["wc","oc","ma","ss","hu"].filter(function(k){return !r.ge[k];})};
   st.rem={};["lm","pe"].forEach(function(k){var b=r.blocks[k];if(b&&b.earned<b.req)st.rem[k]=b.req-b.earned;});
   if(need.length){st.needs=need;box.appendChild(el("p",null,"Step 1 now shows only what you still need. Check it against your audit before you rely on it."));
     var sug=suggest();if(sug.length)box.appendChild(el("p",null,"Added "+sug.length+" suggested "+(sug.length===1?"exam":"exams")+" to your shortlist: "+sug.map(function(e){return e.n;}).join(", ")+". Swap any of them below."));}
@@ -744,12 +752,34 @@ function drawCredNote(){
 }
 function schoolCr(e){var f=info0(e);if(!f.rest)return 0;var m=f.rest.match(/\d+/);return m?+m[0]:0;}
 function drawCalc(){
-  var box=document.getElementById("calc");var ex=st.plan.map(byId).filter(Boolean);var any=ex.length||(st.school==="tesu"&&credTotal()>0);box.hidden=!any;if(!any)return;
+  var box=document.getElementById("calc");var ex=st.plan.map(byId).filter(Boolean);var any=ex.length||(st.school==="tesu"&&credTotal()>0)||!!st.audit;box.hidden=!any;if(!any)return;
+  var A=st.audit,hasA=!!(A&&A.blocks);["cDrow","cDbarL","cDn"].forEach(function(id){document.getElementById(id).hidden=!hasA;});
+  document.getElementById("cCl").textContent=hasA?"Exam cap used":"CCAF from exams";document.getElementById("cCl").parentNode.className="crow"+(hasA?" small":"");
+  if(hasA){
+    var B=A.blocks,NM={te:"Technical Education",lm:"Leadership",ge:"General Education",pe:"Program Electives"},done=0,total=0,rem={};
+    ["te","lm","ge","pe"].forEach(function(k){var b=B[k];if(!b)return;done+=Math.min(b.earned,b.req);total+=b.req;rem[k]=Math.max(0,b.req-b.earned);});
+    var cnt={};ex.forEach(function(e){cnt[e.a]=(cnt[e.a]||0)+1;});
+    var cLm=Math.min(rem.lm||0,3*(cnt.lm||0)),xLm=3*(cnt.lm||0)-cLm;
+    var GEK=["wc","oc","ma","ss","hu"],geAll=0;GEK.forEach(function(k){geAll+=cnt[k]||0;});
+    var boxes=(rem.ge?A.geNeed||[]:[]).filter(function(k){return cnt[k]>0;}).length;var cGe=Math.min(rem.ge||0,3*boxes),xGe=3*geAll-cGe;
+    var cPe=Math.min(rem.pe||0,3*(cnt.pe||0)+xLm+xGe);
+    var after=done+cLm+cGe+cPe,left={te:rem.te||0,lm:(rem.lm||0)-cLm,ge:(rem.ge||0)-cGe,pe:(rem.pe||0)-cPe};
+    var fmtN=function(n){return Math.round(n*10)/10;};
+    document.getElementById("cD").textContent=fmtN(done)+" of "+fmtN(total)+" SH";
+    var bl=document.getElementById("cDbarL");bl.setAttribute("aria-label",fmtN(done)+" of "+fmtN(total)+" semester hours on your audit, "+fmtN(after)+" with your shortlist");
+    document.getElementById("cDbar").style.width=(total?done/total*100:0)+"%";document.getElementById("cDbar2").style.width=(total?(after-done)/total*100:0)+"%";
+    var open2=["lm","ge","pe","te"].filter(function(k){return left[k]>0;}).map(function(k){return NM[k]+" "+fmtN(left[k])+" SH";});
+    var msg="Already on your audit. ";
+    if(done>=total)msg+="Every block reads complete, so ask the Education Office to submit you for graduation.";
+    else{msg+=(after>done?"Your shortlist brings it to "+fmtN(after)+" of "+fmtN(total)+". ":"")+(open2.length?"Still open: "+open2.join(", ")+".":"That covers everything left.");
+      if(left.te>0)msg+=" Technical Education comes from tech school, upgrade training or exams on your program's technical list.";}
+    document.getElementById("cDn").textContent=msg;
+  }
   var names=ex.map(function(e){return e.n;});var dups=ex.filter(function(e){return clash(e,names);}).length;
   var sh=ex.length*3,over=sh>30;
   document.getElementById("cC").textContent=sh+" of 30 SH";
   var bar=document.getElementById("cBarL");bar.className="bar"+(over?" over":"");bar.setAttribute("aria-label",sh+" of 30 semester hours");document.getElementById("cBar").style.width=Math.min(100,sh/30*100)+"%";
-  document.getElementById("cCn").textContent=(over?"Over the cap: CCAF counts only 30 SH from exams toward one degree. ":"Counted at 3 SH per exam against CCAF's 30 SH exam cap. ")+(dups?"Your list has exams CCAF treats as duplicates, so it will credit fewer than this. ":"")+(over?"":"A few exams post more than 3 SH.");
+  document.getElementById("cCn").textContent=(over?"Over the cap: CCAF counts only 30 SH from exams toward one degree. ":"Counted at 3 SH per exam against CCAF's 30 SH exam cap. ")+(dups?"Your list has exams CCAF treats as duplicates, so it will credit fewer than this. ":"")+(over?"":"A few exams post more than 3 SH.")+(hasA?"":" Read your audit in step 1 to count the credit you already have.");
   var yesCr=0;var k=st.school,bach=!noBoth();document.getElementById("cSrow").hidden=!bach;document.getElementById("cSn").hidden=!bach;
   if(bach){var yes=0,chk=0,none=0;ex.forEach(function(e){var stt=info(e).status;var c=schoolCr(e);if(stt==="both"||stt==="sch")yes+=c;else if(stt==="check")chk+=c;else none++;});
     yesCr=yes;document.getElementById("cSl").textContent=SCHOOLS[k].n+(st.school==="tesu"&&credTotal()?" from exams":"");document.getElementById("cS").textContent=yes+" cr";
@@ -761,6 +791,7 @@ function drawCalc(){
     document.getElementById("cTn").textContent="From "+myCreds().map(function(c){return c[2];}).join(", ")+". Not CCAF credit."+(ov.length?" Overlap: "+ov.join("; ")+". TESU may not credit the same course twice, so check before you take that exam.":"")+((st.creds||[]).indexOf("nypd")>-1?" TESU limits credit from ACE and NCCRS sources combined, and counts CLEP and DSST in that limit, so ask an advisor how NYPD credit and exams fit together.":"");
     document.getElementById("cSum").textContent="up to "+(yesCr+tr)+" of 120";}
   var open=AREAS.filter(function(a){return WANT[a.k]&&st.needs.indexOf(a.k)>-1&&!ex.some(function(e){return e.a===a.k;});}).map(function(a){return a.n;});
+  document.getElementById("cOpen").hidden=hasA;
   document.getElementById("cOpen").textContent=open.length?"No exam picked yet for: "+open.join(", ")+".":"Every CCAF block you switched on has at least one exam.";
 }
 function shortlistText(){
