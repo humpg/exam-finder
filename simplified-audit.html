@@ -33,20 +33,20 @@ label.file input{position:absolute;width:1px;height:1px;opacity:0}
 footer{margin-top:28px;font-size:13.5px;color:var(--muted)}
 
 /* ---- the audit sheet ---- */
-#sheet{width:1008px;min-height:600px;background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:22px 30px 16px;display:flex;flex-direction:column;gap:12px;color-scheme:light}
+#sheet{width:1008px;min-height:600px;background:#fff;color:#111;font-family:"Segoe UI",Arial,Helvetica,sans-serif;padding:22px 30px 16px;display:flex;flex-direction:column;gap:12px;color-scheme:light}
 #sheet[hidden]{display:none}
 .s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.s-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;width:560px;border:1px solid #222;padding:4px 10px;font-size:11.5px}
+.s-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;width:540px;border:1px solid #222;padding:4px 10px;font-size:11.5px}
 .s-f{display:flex;gap:6px;border-bottom:1px solid #222;padding:2px 0;min-width:0}
 .s-f:nth-last-child(-n+2){border-bottom:0}
 .s-l{flex:none;width:92px;text-align:right;color:#555}
 .s-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s-sumwrap{display:flex;flex-direction:column;gap:4px;width:340px}
+.s-sumwrap{display:flex;flex-direction:column;gap:4px;width:380px}
 .s-sum{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid #1F3A6B;border-radius:4px;overflow:hidden;font-size:11px}
 .s-sum thead th{background:#E3EDFA;border-bottom:1px solid #1F3A6B;padding:3px 8px}
 .s-sum tbody th,.s-sum tbody td{padding:2px 8px;border-bottom:1px solid #C9D5E8;font-weight:400}
 .s-sum tfoot th,.s-sum tfoot td{padding:3px 8px;font-weight:700;border-top:1px solid #1F3A6B}
-.s-sug{font-size:11px;color:#1F4E9A;font-style:italic}
+.s-sug{font-size:10.5px;color:#1F4E9A;font-style:italic}
 .s-warn{font-size:11px;color:#B42318;font-weight:700}
 .l{text-align:left}.r{text-align:right}.c{text-align:center}
 .ok{color:#1F6B33;font-weight:700}.bad{color:#B42318;font-weight:700}
@@ -64,6 +64,7 @@ footer{margin-top:28px;font-size:13.5px;color:var(--muted)}
 .s-foot{margin-top:auto;display:flex;flex-direction:column;gap:3px}
 .s-title{font-family:"Segoe UI",Arial,sans-serif;font-size:12px;font-weight:700;color:#1F3A6B}
 .s-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:10.5px;color:#333}
+.s-key>span{white-space:nowrap}
 .s-key .sw{display:inline-block;width:12px;height:12px;background:#FBE9E7;border:1px solid #E3A49B;vertical-align:middle;margin-right:6px}
 .s-un{margin-left:auto}
 
