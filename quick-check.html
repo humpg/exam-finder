@@ -217,10 +217,14 @@ function render(){
       h += '<h3>Probably one transcript away</h3>';
       h += '<p>I do not have sample audits for ' + (s.afsc === 'other' ? 'your AFSC' : s.afsc) + ', so there is no bar to show. But a college degree usually covers the 15 hours of general education and the program electives, which is the part most people are missing.</p>';
       steps.push('Have your school send an <b>official transcript</b> to CCAF. Ask base training or the Education Office how to submit it.');
+      steps.push('If any of that credit came from <b>CLEP or DSST exams</b>, the college transcript will not carry it. CCAF only takes exam credit from the testing agency, so have College Board (CLEP) or Prometric (DSST) send the score report to CCAF too.');
     } else {
       h += '<h3>No numbers yet for your AFSC</h3>';
       h += '<p>I do not have sample audits for ' + (s.afsc === 'other' ? 'your AFSC' : s.afsc) + ', so I cannot estimate your tech school credit. What is the same in every CCAF degree: 15 hours of general education, which is five exams.</p>';
-      if(s.college === 'some') steps.push('Have every school you attended send an <b>official transcript</b> to CCAF first. Each 3-credit class that matches a general education area is one less exam.');
+      if(s.college === 'some'){
+        steps.push('Have every school you attended send an <b>official transcript</b> to CCAF first. Each 3-credit class that matches a general education area is one less exam.');
+        steps.push('If any of that credit came from <b>CLEP or DSST exams</b>, the college transcript will not carry it. CCAF only takes exam credit from the testing agency, so have College Board (CLEP) or Prometric (DSST) send the score report to CCAF too.');
+      }
       steps.push('Start the five general education exams: Public Speaking, College Composition, College Mathematics, Introductory Sociology, and Analyzing and Interpreting Literature.');
     }
     if(level < 5) steps.push('Keep working your upgrade training. CCAF requires your <b>5-level</b> to graduate.');
@@ -257,8 +261,10 @@ function render(){
     if(degree){
       h += '<div class="good">A college degree usually covers general education and the program electives. CCAF cannot count it until it has your transcript.</div>';
       steps.push('Have your school send an <b>official transcript</b> to CCAF. Ask base training or the Education Office how to submit it. This is usually the only thing missing.');
+      steps.push('If any of that credit came from <b>CLEP or DSST exams</b>, the college transcript will not carry it. CCAF only takes exam credit from the testing agency, so have College Board (CLEP) or Prometric (DSST) send the score report to CCAF too.');
     } else if(r.cr){
       steps.push('Have every school you attended send an <b>official transcript</b> to CCAF first. This estimate assumes your ' + plural(r.cr, 'credit') + ' all count, which depends on the classes.');
+      steps.push('If any of that credit came from <b>CLEP or DSST exams</b>, the college transcript will not carry it. CCAF only takes exam credit from the testing agency, so have College Board (CLEP) or Prometric (DSST) send the score report to CCAF too.');
     }
     if(level < 5) steps.push('Keep working your upgrade training. CCAF requires your <b>5-level</b> to graduate, and it posts 9 hours of credit.');
     if(L.tech > 0){
