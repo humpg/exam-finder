@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCAF Quick Check</title>
+<style>
+:root{color-scheme:dark;--bg:#0F1B2D;--panel:#18283F;--ink:#FFFFFF;--muted:#C9D4E3;--line:#3A4A63;--accent:#F5A623;--chip:#22344F;--warn:#FF9CAB;--warn-bg:#4A1F2A;--good:#6FE0D0;--good-bg:#12403D;
+--bmt:#4F99ED;--tech:#F5A623;--ugt:#4DB878;--ugt7:#A8E6BD;--als:#9ECCFA;--col:#C7A6F5;--left:#E35757;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:Barlow,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-size:46px;line-height:1.05;margin:6px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+h1 span{color:var(--accent)}
+h2{font-family:var(--display);font-size:26px;margin:0;display:flex;gap:12px;align-items:center;text-transform:uppercase;letter-spacing:.5px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--accent);font-weight:600}
+.lead{color:var(--muted)}
+.unofficial{margin-top:14px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--panel);font-size:14.5px;color:var(--muted);max-width:80ch}
+.q{margin-top:30px}
+.num{flex:none;width:34px;height:34px;border-radius:17px;background:var(--accent);color:#0F1B2D;font-family:var(--display);font-size:20px;display:flex;align-items:center;justify-content:center}
+.hint{margin:6px 0 12px 46px;color:var(--muted);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-left:46px}
+.opt{font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:9px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);text-align:left}
+.opt small{color:var(--muted);font-size:13px}
+.opt:hover{border-color:var(--muted)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--chip);box-shadow:inset 0 0 0 1px var(--accent)}
+.sub{margin:12px 0 0 46px}
+.sub label{display:block;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=number]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;width:120px}
+#result{margin-top:38px;padding:22px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line)}
+#result[hidden]{display:none}
+#result h3{font-family:var(--display);font-size:32px;line-height:1.1;margin:4px 0 10px;text-transform:uppercase}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:16px 0 8px;background:#2A3B55}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0F1B2D;min-width:0;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.steps{margin:8px 0 0;padding-left:22px}
+.steps li{margin-bottom:9px;max-width:70ch}
+.note{font-size:14.5px;color:var(--muted);margin-top:14px}
+.flag{margin:12px 0;padding:10px 14px;border-radius:8px;background:var(--warn-bg);color:#FFD9DF;font-size:15px}
+.good{margin:12px 0;padding:10px 14px;border-radius:8px;background:var(--good-bg);color:#D5FBF4;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--accent);color:#0F1B2D;font-weight:700;text-decoration:none}
+.btn.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.waiting{margin-top:34px;color:var(--muted);font-style:italic}
+footer{margin-top:40px;font-size:13.5px;color:var(--muted)}
+@media (max-width:560px){h1{font-size:36px}.opts,.hint,.sub{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">NJ Air National Guard · 177 CES</div>
+<h1>CCAF <span>Quick Check</span></h1>
+<p class="lead">Four questions, no login, no paperwork. It gives you a rough picture of where you stand with your CCAF degree and the one thing to do next.</p>
+<div class="unofficial">This is an estimate built from sample degree audits in the 177th Civil Engineer Squadron. It is not a product of the Air Force or CCAF. Your degree audit is the real answer. Nothing you pick here is saved or sent anywhere.</div>
+</header>
+
+<section class="q" id="q-afsc">
+<h2><span class="num">1</span>What is your AFSC?</h2>
+<div class="opts" data-q="afsc" role="group" aria-label="AFSC"></div>
+</section>
+
+<section class="q" id="q-level">
+<h2><span class="num">2</span>What skill level are you?</h2>
+<div class="opts" data-q="level" role="group" aria-label="Skill level">
+<button class="opt" data-v="3" aria-pressed="false">3-level<small>Apprentice</small></button>
+<button class="opt" data-v="5" aria-pressed="false">5-level<small>Journeyman</small></button>
+<button class="opt" data-v="7" aria-pressed="false">7-level or higher<small>Craftsman</small></button>
+</div>
+<div class="sub">
+<label id="lbl-when">When did you finish tech school?</label>
+<div class="opts" data-q="when" role="group" aria-labelledby="lbl-when" style="margin-left:0">
+<button class="opt" data-v="older" aria-pressed="false">Before about 2023</button>
+<button class="opt" data-v="newer" aria-pressed="false">About 2023 or later</button>
+</div>
+</div>
+</section>
+
+<section class="q" id="q-als">
+<h2><span class="num">3</span>Have you finished ALS?</h2>
+<p class="hint">Airman Leadership School.</p>
+<div class="opts" data-q="als" role="group" aria-label="ALS">
+<button class="opt" data-v="none" aria-pressed="false">Not yet</button>
+<button class="opt" data-v="dl" aria-pressed="false">Yes, distance learning</button>
+<button class="opt" data-v="res" aria-pressed="false">Yes, in residence</button>
+</div>
+</section>
+
+<section class="q" id="q-college">
+<h2><span class="num">4</span>Any college outside the Air Force?</h2>
+<p class="hint">Classes, CLEP or DSST exams, or a degree from any school.</p>
+<div class="opts" data-q="college" role="group" aria-label="College">
+<button class="opt" data-v="none" aria-pressed="false">None</button>
+<button class="opt" data-v="some" aria-pressed="false">Some credits</button>
+<button class="opt" data-v="assoc" aria-pressed="false">Associate's degree</button>
+<button class="opt" data-v="bach" aria-pressed="false">Bachelor's or higher</button>
+</div>
+<div class="sub" id="creditsWrap" hidden>
+<label for="credits">About how many credits?</label>
+<input type="number" id="credits" min="1" max="200" step="1" inputmode="numeric" placeholder="e.g. 12">
+</div>
+</section>
+
+<p class="waiting" id="waiting">Answer all four questions to see your estimate.</p>
+<section id="result" hidden aria-live="polite"></section>
+
+<footer>
+<p>Made by SSgt Hump G, 177 CES, December 2026. Numbers come from degree audits shared by squadron members. Tech school and BMT credit has changed over the years, so treat every figure as a starting point.</p>
+</footer>
+</main>
+
+<script>
+// Per-AFSC figures from 177 CES sample audits (older classes unless "newer" is given).
+// tech: tech school hours. five: [technical, electives] from the 9-hour 5-level.
+// techMax: how far tech school + 5-level fill the 24-hour technical block.
+var AFSC = {
+  "3E0X1": {name:"Electrical Systems", tech:15, five:[9,0]},
+  "3E0X2": {name:"Electrical Power Production", tech:17, five:[7,2]},
+  "3E1X1": {name:"HVAC/R", tech:23, five:[1,8]},
+  "3E2X1": {name:"Pavements & Construction Equipment", nodata:true},
+  "3E3X1": {name:"Structural", tech:29, five:[0,9]},
+  "3E4X1": {name:"Water & Fuel Systems Maintenance", tech:21, five:[3,6], newer:{tech:9, five:[9,0]}},
+  "3E5X1": {name:"Engineering", tech:15, five:[7,2], coreShort:2},
+  "3E6X1": {name:"Operations Management", tech:12, five:[9,0]},
+  "3E7X1": {name:"Fire Protection", tech:27, five:[0,9]},
+  "3E8X1": {name:"Explosive Ordnance Disposal", nodata:true},
+  "3E9X1": {name:"Emergency Management", tech:26, five:[0,9], newer:{tech:15, five:[9,0]}},
+  "other": {name:"Another AFSC", nodata:true}
+};
+var state = {};
+var afscBox = document.querySelector('[data-q="afsc"]');
+Object.keys(AFSC).forEach(function(k){
+  var b = document.createElement('button');
+  b.className = 'opt'; b.dataset.v = k; b.setAttribute('aria-pressed','false');
+  b.innerHTML = (k === 'other' ? 'Other' : k) + '<small>' + AFSC[k].name + '</small>';
+  afscBox.appendChild(b);
+});
+document.querySelectorAll('.opts').forEach(function(group){
+  group.addEventListener('click', function(e){
+    var b = e.target.closest('.opt'); if(!b) return;
+    group.querySelectorAll('.opt').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    state[group.dataset.q] = b.dataset.v;
+    if(group.dataset.q === 'college'){ document.getElementById('creditsWrap').hidden = b.dataset.v !== 'some'; }
+    render();
+  });
+});
+document.getElementById('credits').addEventListener('input', render);
+
+function plural(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+function estimate(s){
+  var a = AFSC[s.afsc], d = a;
+  var usedNewer = false;
+  if(s.when === 'newer' && a.newer){ d = a.newer; usedNewer = true; }
+  var level = +s.level;
+  var T = 24, L = 6, P = 15, G = 15;           // block sizes
+  var tech = 0, lead = 0, elec = 0, gen = 0;   // filled
+  var seg = {bmt:3, tech:0, ugt:0, ugt7:0, als:0, col:0};
+  // BMT
+  lead = 3;
+  // Tech school: technical first, extra to electives
+  var tTech = Math.min(T, d.tech), tSpill = Math.min(P, d.tech - tTech);
+  tech += tTech; elec += tSpill; seg.tech = tTech + tSpill;
+  // 5-level
+  if(level >= 5){
+    var f = d.five, fTech = Math.min(T - tech, f[0]), fEl = Math.min(P - elec, f[1] + (f[0] - fTech));
+    if(a.coreShort){ fTech = Math.min(fTech, T - a.coreShort - tech); fEl = Math.min(P - elec, 9 - fTech); }
+    tech += fTech; elec += fEl; seg.ugt = fTech + fEl;
+  }
+  // 7-level: fills an open technical gap first, then electives
+  if(level >= 7){
+    var gap = a.coreShort ? 0 : (T - tech), sTech = Math.min(gap, 6), sEl = Math.min(P - elec, 6 - sTech);
+    tech += sTech; elec += sEl; seg.ugt7 = sTech + sEl;
+  }
+  // ALS
+  var alsH = s.als === 'res' ? 9 : s.als === 'dl' ? 4 : 0;
+  if(alsH){
+    var aLead = Math.min(L - lead, alsH), aEl = Math.min(P - elec, alsH - aLead);
+    lead += aLead; elec += aEl; seg.als = aLead + aEl;
+  }
+  // Outside college
+  var degree = s.college === 'bach' || s.college === 'assoc';
+  var cr = s.college === 'some' ? Math.max(0, Math.min(200, Math.floor(+document.getElementById('credits').value || 0))) : 0;
+  if(degree){ seg.col = (G - gen) + (P - elec); gen = G; elec = P; }
+  else if(cr){
+    var cGen = Math.min(G - gen, cr), cEl = Math.min(P - elec, cr - cGen);
+    gen += cGen; elec += cEl; seg.col = cGen + cEl;
+  }
+  var left = {tech:T - tech, lead:L - lead, elec:P - elec, gen:G - gen};
+  left.total = left.tech + left.lead + left.elec + left.gen;
+  var exams = Math.ceil(left.gen / 3) + Math.ceil(left.elec / 3) + Math.ceil(left.lead / 3);
+  return {a:a, seg:seg, left:left, exams:exams, level:level, degree:degree, cr:cr, usedNewer:usedNewer,
+          newerUnknown: s.when === 'newer' && !a.newer};
+}
+
+function render(){
+  var out = document.getElementById('result'), wait = document.getElementById('waiting');
+  var s = state;
+  var ready = s.afsc && s.level && s.als && s.college && (AFSC[s.afsc].nodata || s.when) &&
+              (s.college !== 'some' || +document.getElementById('credits').value > 0);
+  if(!ready){ out.hidden = true; wait.hidden = false; return; }
+  wait.hidden = true; out.hidden = false;
+  var a = AFSC[s.afsc], h = '';
+  var finder = '<a class="btn" href="./">Open the Exam Finder</a>';
+  var slides = '<a class="btn alt" href="https://docs.google.com/presentation/d/1EEdFWCjjc1GPwkST63VwoQ9VIFpGSNEw1C88T_NCk2E" target="_blank" rel="noopener">See the briefing slides</a>';
+  var level = +s.level, degree = s.college === 'bach' || s.college === 'assoc';
+  var steps = [];
+
+  if(a.nodata){
+    h += '<div class="eyebrow">Your estimate</div>';
+    if(degree){
+      h += '<h3>Probably one transcript away</h3>';
+      h += '<p>I do not have sample audits for ' + (s.afsc === 'other' ? 'your AFSC' : s.afsc) + ', so there is no bar to show. But a college degree usually covers the 15 hours of general education and the program electives, which is the part most people are missing.</p>';
+      steps.push('Have your school send an <b>official transcript</b> to CCAF. Ask base training or the Education Office how to submit it.');
+    } else {
+      h += '<h3>No numbers yet for your AFSC</h3>';
+      h += '<p>I do not have sample audits for ' + (s.afsc === 'other' ? 'your AFSC' : s.afsc) + ', so I cannot estimate your tech school credit. What is the same in every CCAF degree: 15 hours of general education, which is five exams.</p>';
+      if(s.college === 'some') steps.push('Have every school you attended send an <b>official transcript</b> to CCAF first. Each 3-credit class that matches a general education area is one less exam.');
+      steps.push('Start the five general education exams: Public Speaking, College Composition, College Mathematics, Introductory Sociology, and Analyzing and Interpreting Literature.');
+    }
+    if(level < 5) steps.push('Keep working your upgrade training. CCAF requires your <b>5-level</b> to graduate.');
+    if(s.als === 'none') steps.push('ALS fills your leadership block. Until then, DSST Principles of Supervision can cover it.');
+    steps.push('Pull your degree audit in AFVEC and bring it to SSgt Hump G so your AFSC can be added.');
+  } else {
+    var r = estimate(s), L = r.left, have = 60 - L.total;
+    var who = s.afsc + ' ' + a.name;
+    h += '<div class="eyebrow">Your estimate · ' + who + '</div>';
+    var ex = (L.tech === 0 && r.exams <= 10) ? ', ' + plural(r.exams, 'exam') : '';
+    if(degree){ h += '<h3>Probably one transcript away</h3>'; }
+    else if(L.total === 0){ h += '<h3>You may already be done</h3>'; }
+    else if(L.total <= 15){ h += '<h3>About ' + L.total + ' hours left' + ex + '</h3>'; }
+    else if(L.total <= 24){ h += '<h3>Past halfway: about ' + L.total + ' hours left' + ex + '</h3>'; }
+    else { h += '<h3>Further to go: about ' + L.total + ' hours left</h3>'; }
+    if(degree) h += '<p>Once CCAF has your transcript, you would hold about <b>' + have + ' of the 60</b> semester hours a CCAF degree needs.</p>';
+    else h += '<p>You probably hold about <b>' + have + ' of the 60</b> semester hours a CCAF degree needs.</p>';
+    // bar
+    var S = r.seg, parts = [['bmt','BMT',S.bmt],['tech','Tech school',S.tech],['ugt','5-level',S.ugt],['ugt7','7-level',S.ugt7],['als','ALS',S.als],['col',degree ? 'College (once sent)' : 'College',S.col],['left','Left',L.total]];
+    h += '<div class="bar" role="img" aria-label="Estimated hours out of 60">';
+    parts.forEach(function(p){ if(p[2] > 0) h += '<div style="width:' + (p[2] / 60 * 100) + '%;background:var(--' + p[0] + ')' + (p[0] === 'left' ? ';color:#fff' : '') + '">' + p[2] + '</div>'; });
+    h += '</div><div class="legend">';
+    parts.forEach(function(p){ if(p[2] > 0) h += '<span><i style="background:var(--' + p[0] + ')"></i>' + p[1] + ' ' + p[2] + '</span>'; });
+    h += '</div>';
+    // what is left
+    if(L.total > 0){
+      var bits = [];
+      if(L.gen) bits.push(L.gen + ' general education');
+      if(L.elec) bits.push(L.elec + ' program electives');
+      if(L.lead) bits.push(L.lead + ' leadership');
+      if(L.tech) bits.push(L.tech + ' technical');
+      h += '<p><b>What is left:</b> ' + bits.join(', ') + '.</p>';
+    }
+    if(degree){
+      h += '<div class="good">A college degree usually covers general education and the program electives. CCAF cannot count it until it has your transcript.</div>';
+      steps.push('Have your school send an <b>official transcript</b> to CCAF. Ask base training or the Education Office how to submit it. This is usually the only thing missing.');
+    } else if(r.cr){
+      steps.push('Have every school you attended send an <b>official transcript</b> to CCAF first. This estimate assumes your ' + plural(r.cr, 'credit') + ' all count, which depends on the classes.');
+    }
+    if(level < 5) steps.push('Keep working your upgrade training. CCAF requires your <b>5-level</b> to graduate, and it posts 9 hours of credit.');
+    if(L.tech > 0){
+      if(s.afsc === '3E6X1' && level < 7) steps.push('Your technical block is ' + L.tech + ' hours short. On the sample audit the <b>7-level</b> closed that gap. A CAPM or PMP certification may also count.');
+      else if(level < 5) steps.push('Your technical block should fill when your 5-level posts' + (L.tech > 9 ? ', but it may still be short. Ask base training what else counts as technical credit.' : '.'));
+      else steps.push('Your technical block looks about ' + L.tech + ' hours short. General exams cannot fill technical credit, so ask base training or the Education Office what will.');
+    }
+    if(s.als === 'none') steps.push('ALS will finish your leadership block and can add program electives. If you want to finish sooner, DSST Principles of Supervision covers the leadership hours.');
+    if(!degree && L.gen > 0) steps.push('Take the general education exams: ' + plural(Math.ceil(L.gen / 3), 'exam') + '. The standard five are Public Speaking, College Composition, College Mathematics, Introductory Sociology, and Analyzing and Interpreting Literature.');
+    if(!degree && L.elec > 0) steps.push('Then ' + plural(Math.ceil(L.elec / 3), 'elective exam') + ' of your choice, such as DSST Environmental Science or CLEP History of the United States I.');
+    if(s.afsc === '3E7X1' && L.elec > 0) steps.push('Hold a National Registry EMT? CCAF gives it 4 hours in Fire Science, which may replace an elective exam.');
+    if(L.total === 0) steps.push((degree ? 'After the transcript posts, pull' : 'Pull') + ' your degree audit to confirm, then ask the Education Office to submit your Intent to Graduate. It is not automatic.');
+    steps.push('Pull your real degree audit in AFVEC and load it into the Exam Finder. If it opens empty and says "No data," tell SSgt Hump G or base training.');
+    if(r.exams > 10 && !degree) h += '<div class="flag">CCAF accepts at most 30 hours of exam credit, which is ten exams. ALS, your upgrade training or college classes need to cover the rest.</div>';
+    if(r.usedNewer) h += '<div class="flag">Newer ' + a.name + ' classes post fewer tech school hours than older ones. This estimate uses the newer figure from one recent audit.</div>';
+    if(r.newerUnknown) h += '<div class="flag">Tech school credit has dropped for newer classes in at least two AFSCs. I only have older numbers for ' + s.afsc + ', so you may have more left than this shows.</div>';
+  }
+  h += '<p style="margin-top:16px"><b>What to do next</b></p><ol class="steps">';
+  steps.forEach(function(t){ h += '<li>' + t + '</li>'; });
+  h += '</ol><div class="btns">' + finder + slides + '</div>';
+  h += '<p class="note">This is an estimate. It assumes BMT posted 3 hours, a 5-level posts 9, a 7-level posts 6, distance ALS posts 4 and in-residence ALS posts 9. Your audit may differ.</p>';
+  out.innerHTML = h;
+}
+</script>
+</body>
+</html>
