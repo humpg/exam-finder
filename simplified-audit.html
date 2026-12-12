@@ -220,13 +220,16 @@ function reqLabel(s){
   if((m=/^(\d+)/.exec(s)))return m[1];
   return s;
 }
-function source(org){
-  var o=(org||"").toUpperCase().trim();
+function source(org,crs){
+  var o=(org||"").toUpperCase().trim(),cu=(crs||"").toUpperCase();
   if(!o)return "";
+  if(/AIRMAN LEADERSHIP DISTANC/.test(cu))return "ALS online";
+  if(/NCO DLC|NCO DISTANCE/.test(cu))return "NCO distance course";
+  if(/AIRMAN LEADERSHIP SCHOOL/.test(cu))return "ALS in residence";
   if(/COLLEGE BOARD|\bCLEP\b/.test(o))return "CLEP exam";
   if(/DSST|PROMETRIC|DANTES/.test(o))return "DSST exam";
   if(/LACKLAND/.test(o)&&/MABM|BMT|BASIC/.test(o))return "BMT · Lackland";
-  if(/\bALS\b|M\dALS/.test(o)&&/MAXWELL/.test(o))return "ALS · Maxwell";
+  if(/\bALS\b|M\dALS/.test(o)&&/MAXWELL/.test(o))return "ALS in residence";
   if(/UPGRADE TRAINING|\bUGT\b/.test(o))return "Upgrade training";
   if(/GUNTER/.test(o))return "Distance course · Gunter";
   var m=/\bAT\s+(.+?)\s+(AFB|AFS|ARB|ANGB|JB|NAS|ARS)\b/.exec(o);
@@ -317,7 +320,7 @@ var SUG={wc:"CLEP College Composition",oc:"DSST Principles of Public Speaking",m
 var GENAME={wc:"Written Communication",oc:"Oral Communication",ma:"Mathematics",hu:"Humanities",ss:"Social Sciences"};
 function gradeOut(g){return (!g||g==="P"||g==="--")?"":g;}
 function courseRow(c,ind){
-  var src=source(c.org),name=title(afterCode(c.req));
+  var src=source(c.org,c.crs),name=title(afterCode(c.req));
   if(kindOf(src)!=="af"&&c.crs){var t=title(afterCode(c.crs));if(t)name=t;}
   return {k:"c",ind:ind,name:name,src:src,cr:c.hasEarn?fmt(c.earn):"",grade:gradeOut(c.grade)};
 }
@@ -327,7 +330,7 @@ function model(A){
   function need(s){return s?Math.max(0,s.r-s.e):0;}
   var FR={"Leadership & Military Studies":1,"General Education":1,"Program Electives":1,"Technical Education":1};
   function head(name,s,k,opts){opts=opts||{};rows.push({k:k||"s",ind:k==="b"?2:1,name:name,met:opts.met!=null?opts.met:(s&&need(s)===0),src:opts.src||"",frac:FR[name]&&s?[Math.min(s.e,s.r),s.r]:null});}
-  ["lm","ge","pe","core","elec"].forEach(function(k){A.courses[k].forEach(function(c){if(kindOf(source(c.org))==="exam")examHrs+=c.earn;});});
+  ["lm","ge","pe","core","elec"].forEach(function(k){A.courses[k].forEach(function(c){if(kindOf(source(c.org,c.crs))==="exam")examHrs+=c.earn;});});
 
   /* Leadership */
   if(S.lm){
@@ -346,7 +349,7 @@ function model(A){
       if(!list.length){if(geShort>0)missing.push(g[0]);return;}
       list.forEach(function(c,i){
         var t=title(afterCode(c.crs||c.req));
-        areaRows.push({k:"c",ind:2,name:i===0?g[2]+": "+t:" + "+t,src:source(c.org),cr:fmt(c.earn),grade:gradeOut(c.grade)});
+        areaRows.push({k:"c",ind:2,name:i===0?g[2]+": "+t:" + "+t,src:source(c.org,c.crs),cr:fmt(c.earn),grade:gradeOut(c.grade)});
       });
     });
     A.courses.ge.forEach(function(c){if(!/^GE\d{3}/.test(c.req)&&c.hasEarn)areaRows.push(courseRow(c,2));});
@@ -367,12 +370,25 @@ function model(A){
   var peNeed=0;
   if(S.pe){
     peNeed=need(S.pe);head("Program Electives",S.pe);
-    if(peNeed>0){rows.push(needRow("Remaining elective hours",2,"e.g. DSST Environmental Science (3 hrs each)","sug",peNeed));todo.push({k:"pe",need:peNeed});}
+    if(peNeed>0){
+      var picks=[],seen=[];
+      examsFor("pe").forEach(function(e){
+        var g=-1;DUPG.forEach(function(grp,i){if(grp.indexOf(e.n)>-1)g=i;});
+        if(g>-1){if(seen.indexOf(g)>-1)return;seen.push(g);}
+        picks.push(e.t+" "+e.n);
+      });
+      var leftPe=peNeed,ix=0;
+      while(leftPe>0){
+        var take=Math.min(3,leftPe);leftPe-=take;
+        rows.push(needRow("Program elective "+(ix+1),2,picks[ix]||"Any other exam on page 2",picks[ix]?"sug":"note",take));ix++;
+      }
+      todo.push({k:"pe",need:peNeed});
+    }
     A.courses.pe.forEach(function(c){rows.push(courseRow(c,3));});
   }
   /* Institutional */
   if(S.inst){
-    var kinds=[];A.courses.inst.forEach(function(c){var s=source(c.org).split(" · ")[0];var w={"AF school":"tech school","Transfer":"transfer courses","Distance course":"distance courses","Upgrade training":"upgrade training","CLEP exam":"exams","DSST exam":"exams"}[s]||s;if(kinds.indexOf(w)<0)kinds.push(w);});
+    var kinds=[];A.courses.inst.forEach(function(c){var s=source(c.org,c.crs).split(" · ")[0];var w={"AF school":"tech school","Transfer":"transfer courses","Distance course":"distance courses","ALS online":"distance courses","NCO distance course":"distance courses","Upgrade training":"upgrade training","CLEP exam":"exams","DSST exam":"exams"}[s]||s;if(kinds.indexOf(w)<0)kinds.push(w);});
     var st=kinds.length?kinds.join(", ").replace(/, ([^,]*)$/," and $1"):"";st=st.charAt(0).toUpperCase()+st.slice(1);
     var ni=need(S.inst);
     head("Institutional Courses",S.inst,"s",{src:st});
