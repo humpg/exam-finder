@@ -9,7 +9,7 @@
 --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:Barlow,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
-main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+main{max-width:900px;margin:0 auto;padding:28px 20px 60px}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
 h1{font-family:var(--display);font-size:46px;line-height:1.05;margin:6px 0 10px;text-transform:uppercase;letter-spacing:.5px}
 h1 span{color:var(--accent)}
@@ -32,16 +32,19 @@ label.file input{position:absolute;width:1px;height:1px;opacity:0}
 .paper{margin-top:18px;overflow-x:auto;border-radius:8px}
 footer{margin-top:28px;font-size:13.5px;color:var(--muted)}
 
-/* ---- the audit sheet ---- */
-#sheet{width:1008px;min-height:600px;background:#fff;color:#111;font-family:"Segoe UI",Arial,Helvetica,sans-serif;padding:22px 30px 16px;display:flex;flex-direction:column;gap:12px;color-scheme:light}
+/* ---- the audit pages ---- */
+#sheet{display:flex;flex-direction:column;gap:18px;color-scheme:light}
 #sheet[hidden]{display:none}
+.pg{width:816px;min-height:1056px;background:#fff;color:#111;font-family:"Segoe UI",Arial,Helvetica,sans-serif;padding:36px 36px 28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.pg2{gap:11px}
 .s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.s-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;width:540px;border:1px solid #222;padding:4px 10px;font-size:11.5px}
-.s-f{display:flex;gap:6px;border-bottom:1px solid #222;padding:2px 0;min-width:0}
-.s-f:nth-last-child(-n+2){border-bottom:0}
-.s-l{flex:none;width:92px;text-align:right;color:#555}
-.s-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s-sumwrap{display:flex;flex-direction:column;gap:4px;width:380px}
+.s-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.s-kick{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#1F3A6B}
+.s-name{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-sub{font-size:12px;color:#555}
+.s-line{font-size:12.5px}
+.s-line:first-of-type{margin-top:4px}
+.s-sumwrap{display:flex;flex-direction:column;gap:4px;width:360px;flex:none}
 .s-sum{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid #1F3A6B;border-radius:4px;overflow:hidden;font-size:11px}
 .s-sum thead th{background:#E3EDFA;border-bottom:1px solid #1F3A6B;padding:3px 8px}
 .s-sum tbody th,.s-sum tbody td{padding:2px 8px;border-bottom:1px solid #C9D5E8;font-weight:400}
@@ -50,38 +53,62 @@ footer{margin-top:28px;font-size:13.5px;color:var(--muted)}
 .s-warn{font-size:11px;color:#B42318;font-weight:700}
 .l{text-align:left}.r{text-align:right}.c{text-align:center}
 .ok{color:#1F6B33;font-weight:700}.bad{color:#B42318;font-weight:700}
-.s-t{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px}
+.s-sum td.ok{font-weight:600}
+.s-t{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
 .s-t thead th{font-weight:400;font-size:11.5px;color:#333;padding:4px 8px;border-bottom:1.5px solid #222}
-.s-t tbody th,.s-t tbody td{padding:0 8px;height:20px;line-height:14px;border-bottom:1px solid #C4C4C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.s-t tbody th,.s-t tbody td{padding:0 8px;height:24px;line-height:15px;border-bottom:1px solid #C4C4C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.s-t tbody tr:last-child th,.s-t tbody tr:last-child td{border-bottom:1.5px solid #222}
 .s-t tr.k-s th{font-weight:700}.s-t tr.k-b th{font-weight:600}
 .s-t tr.k-s th,.s-t tr.k-s td,.s-t tr.k-b th,.s-t tr.k-b td{background:#F2F2F2}
-.s-t tr.need th,.s-t tr.need td{background:#FBE9E7}
-.s-t tr.k-c th{color:#111}
+.s-t tr.k-n th,.s-t tr.k-n td{background:#FBE9E7}
+.met{margin-left:10px;color:#1F6B33;font-weight:700;font-size:11px}
 .src{color:#555}.src.strong{color:#111}
 .sug{color:#1F4E9A;font-style:italic}
 .note{color:#555;font-style:italic}
-.s-t tfoot th,.s-t tfoot td{padding:5px 8px;font-weight:700;border-top:1.5px solid #222}
-.s-foot{margin-top:auto;display:flex;flex-direction:column;gap:3px}
-.s-title{font-family:"Segoe UI",Arial,sans-serif;font-size:12px;font-weight:700;color:#1F3A6B}
-.s-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:10.5px;color:#333}
-.s-key>span{white-space:nowrap}
-.s-key .sw{display:inline-block;width:12px;height:12px;background:#FBE9E7;border:1px solid #E3A49B;vertical-align:middle;margin-right:6px}
-.s-un{margin-left:auto}
+.earn{display:inline-block;padding:0 6px;color:#1F6B33;font-weight:600}
+.pill{display:inline-block;min-width:18px;padding:0 5px;border:1px solid #E3A49B;border-radius:4px;background:#fff;color:#B42318;font-weight:700;text-align:center;line-height:15px}
+.pill.big{border:1.5px solid #B42318;background:#FBE9E7;font-weight:800}
+.s-foot{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.s-key{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:10.5px;color:#333}
+.s-key>span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.s-key .sw{display:inline-block;width:12px;height:12px;background:#FBE9E7;border:1px solid #E3A49B}
+.s-key .earn{padding:0}
+.s-un{font-size:10.5px;color:#555}
+.p2-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.p2-h{margin:2px 0;font-size:22px;font-weight:700;font-family:inherit;text-transform:none;letter-spacing:0;color:#111;line-height:1.2}
+.p2-sub{font-size:12.5px;color:#333}
+.p2-need{font-size:12px;color:#333;white-space:nowrap}
+.blk{display:flex;flex-direction:column;gap:3px}
+.x thead.zero th{height:0;padding:0;border:0;font-size:0;line-height:0;overflow:hidden}
+.p2-cols{display:grid;grid-template-columns:58% 14% 28%;font-size:10.5px;font-weight:600;color:#555;padding:0 6px;margin-bottom:-8px}
+.blk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1.5px solid #1F3A6B;padding-bottom:3px}
+.blk-h h2{margin:0;font-size:15px;font-weight:700;font-family:inherit;text-transform:none;letter-spacing:0;color:#111;display:block}
+.blk-r{font-size:12px;color:#333;white-space:nowrap}
+.blk-n{font-size:11.5px;color:#444}
+.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.x .xh{font-size:10.5px;font-weight:600;color:#555;padding:2px 6px;border-bottom:1px solid #C4C4C4;text-align:left}
+.x .e{font-size:12px;font-weight:400;text-align:left;padding:2px 6px;height:19px;border-bottom:1px solid #E4E4E4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x tbody tr:last-child .e{border-bottom:none}
+.dif{font-size:11px;color:#555}
+.ok2{color:#1F6B33;font-weight:600}
+.tchk{color:#8A5A00}
+.how{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;padding:12px 14px;border-radius:6px;background:#EEF3FA;font-size:11.5px;color:#222}
 
 @media (max-width:560px){h1{font-size:36px}}
 @media print{
-  @page{size:letter landscape;margin:0.3in}
+  @page{size:letter portrait;margin:0.3in}
   :root{color-scheme:light}
   html,body{background:#fff!important;margin:0}
   main{max-width:none;padding:0}
   header,#drop,#status,.steps,footer,.unofficial{display:none!important}
   .paper{margin:0;overflow:visible}
-  #sheet{width:100%;padding:0;min-height:0;gap:8px}
-  .s-t tbody th,.s-t tbody td{height:16px;line-height:13px;font-size:11px}
-  .s-t thead th{padding:2px 8px}
-  .s-hdr{font-size:11px}
+  #sheet{gap:0}
+  .pg{width:100%;min-height:10.35in;height:10.35in;padding:0;overflow:hidden;break-inside:avoid}
+  .pg2{break-before:page}
+  .s-t tbody th,.s-t tbody td{height:22px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
 </style>
 </head>
 <body>
@@ -256,157 +283,281 @@ function parse(pages){
   return A;
 }
 
-/* ---------- build the view model ---------- */
-var SUG={wc:"CLEP College Composition",oc:"DSST Principles of Public Speaking",ma:"CLEP College Mathematics",hu:"CLEP Analyzing and Interpreting Literature",ss:"CLEP Introductory Sociology"};
-function gradeOut(g){return (!g||g==="P"||g==="--")?"":g;}
-function courseRow(c,indent){
-  var src=source(c.org);
-  var name=title(afterCode(c.req));
-  if(kindOf(src)!=="af"&&c.crs){var t=title(afterCode(c.crs));if(t&&t.toLowerCase()!==name.toLowerCase())name=name+" ("+t+")";}
-  return {k:"c",ind:indent,name:name,src:src,earn:c.hasEarn?fmt(c.earn):"",grade:gradeOut(c.grade)};
+/* ---------- exam data (copied from the Exam Finder at build time) ---------- */
+var XD={"x":[["CLEP","College Composition (with essay)","wc","ENC-1010 + ENC-1020","English Composition","6","2029-12-31"],["CLEP","College Composition Modular","wc","ENC-1010","English Composition","3","2029-12-31"],["DSST","Principles of Advanced English Composition","wc","ENC-1020","English Composition","3","2025-10-31"],["DSST","Principles of Public Speaking","oc","COM-3090","Oral Communication","3","2029-03-31","Easy","JBMDL offers it Tuesdays at 1300 only"],["CLEP","College Mathematics","ma","MAT-1020","Quantitative Literacy","3","2029-04-30"],["CLEP","College Algebra","ma","MAT-1210","Quantitative Literacy","3","2029-03-31","Moderate"],["CLEP","Precalculus","ma","MAT-1290","Quantitative Literacy","3","2027-12-31"],["CLEP","Calculus","ma","MAT-2310","Quantitative Literacy","4","2029-12-31"],["DSST","Fundamentals of College Algebra","ma","MAT-1150","Quantitative Literacy","3","2026-11-30"],["DSST","Principles of Statistics","ma","STA-2010","Quantitative Literacy","3","2026-11-30"],["DSST","Math for Liberal Arts","ma","MAT-1050","Quantitative Literacy","3","2025-10-31"],["CLEP","American Government","ss","POS-1100","Civic Engagement / Social Sciences","3","2029-12-31"],["CLEP","Social Sciences and History","ss","SOS-1010 + SOS-1020","Social Sciences","6","2024-02-29"],["CLEP","History of the United States I","ss","HIS-1130","Humanities","3","2029-12-31"],["CLEP","History of the United States II","ss","HIS-1140","Humanities","3","2029-12-31"],["CLEP","Human Growth and Development","ss","PSY-2110","Social Sciences","3","2029-12-31"],["CLEP","Principles of Macroeconomics","ss","ECO-1110","Social Sciences","3","2027-12-31","Moderate"],["CLEP","Principles of Microeconomics","ss","ECO-1120","Social Sciences","3","2027-12-31","Moderate"],["CLEP","Introductory Psychology","ss","PSY-1010","Social Sciences","3","2029-12-31"],["CLEP","Introductory Sociology","ss","SOC-1010","Diversity / Social Sciences","3","2029-12-31"],["CLEP","Western Civilization I","ss","HIS-1010","Humanities","3","2027-12-31"],["CLEP","Western Civilization II","ss","HIS-1020","Humanities","3","2027-12-31"],["DSST","A History of the Vietnam War","ss","HIS-2460","Humanities","3","2029-03-31"],["DSST","The Civil War and Reconstruction","ss","HIS-2520","Humanities","3","2029-03-31"],["DSST","General Anthropology","ss","ANT-1010","Diversity / Social Sciences","3","2025-10-31"],["DSST","Introduction to Geography","ss","GOG-1000","Social Sciences","3","2029-03-31"],["DSST","Lifespan Developmental Psychology","ss","PSY-2110","Social Sciences","3","2026-11-30"],["DSST","History of the Soviet Union","ss","HIS-2860","Humanities","3","2025-10-31"],["CLEP","Humanities","hu","HUM-1020 + HUM-1030","Humanities","6",""],["CLEP","American Literature","hu","LIT-2050 + LIT-2060","Humanities","6",""],["CLEP","Analyzing and Interpreting Literature","hu","LIT-2910 + LIT-2920","Humanities","6","","Easy","Lots of reading"],["CLEP","English Literature","hu","LIT-2080 + LIT-2090","Humanities","6",""],["CLEP","French Language (Levels 1 and 2)","hu","FRE-1010, 1020, 2010","Humanities","6 or 9","2029-12-31"],["CLEP","German Language (Levels 1 and 2)","hu","GRM-1010, 1020, 2010","Humanities","6 or 9","2029-12-31"],["CLEP","Spanish Language (Levels 1 and 2)","hu","SPA-1010, 1020, 2010","Humanities","6 or 9","2027-12-31"],["CLEP","Spanish with Writing (Levels 1 and 2)","hu"],["DSST","Art of the Western World","hu","ART-1660","Humanities","3","2029-03-31"],["DSST","Ethics in America","hu","PHI-2870","Ethical Leadership / Humanities","3","2025-10-31"],["DSST","Introduction to World Religions","hu","REL-2770","Humanities","3","2025-10-31"],["CLEP","Principles of Management","lm","MAN-2100","Business Administration","3","2027-12-31"],["DSST","Principles of Supervision","lm","MAN-2000","Business Administration","3","2029-07-31","Easy","Easiest on the list"],["DSST","Human Resource Management","lm","HRM-2310","Business Administration","3","2025-10-31"],["DSST","Organizational Behavior","lm","MAN-2120","Social Sciences / Business","3","2025-10-31"],["CLEP","Natural Sciences","pe","NAS-1010 + NAS-1020","Scientific Knowledge","6","2029-12-31","","Natural science"],["CLEP","Biology","pe","BIO-1110 + BIO-1120","Scientific Knowledge","6","2029-03-31","","Natural science"],["CLEP","Chemistry","pe","CHE-1110 + CHE-1120","Scientific Knowledge","6","2029-12-31","","Natural science"],["DSST","Astronomy","pe","AST-1010","Scientific Knowledge","3","2029-03-31","","Natural science"],["DSST","Environmental Science","pe","ENS-2000","Scientific Knowledge","3","2026-11-30","Easy","Natural science"],["DSST","Principles of Physical Science I","pe","","","","","","Natural science"],["DSST","Introduction to Geology","ox","GEO-1010","Scientific Knowledge","3","2029-03-31","","Natural science on JBMDL's list"],["CLEP","Financial Accounting","ox","ACC-1010","Business Administration","3","2027-12-31","Difficult"],["CLEP","Information Systems","ox","COS-1010","Scientific Knowledge / Business","3","2027-12-31"],["CLEP","Introductory Business Law","ox","LAW-2010","Business Administration","3","2029-12-31","Moderate"],["CLEP","Principles of Marketing","ox","MKT-2010","Business Administration","3","2027-12-31"],["CLEP","Introduction to Educational Psychology","ox","PSY-2300","Social Sciences","3","2029-12-31"],["DSST","Business Ethics and Society","ox","BUS-2050","Ethical Leadership / Business","3","2026-11-30"],["DSST","Business Mathematics","ox","BUS-1610","Business Administration","3","2026-11-30","Difficult"],["DSST","Introduction to Business","ox","BUS-1010","Business Administration","3","2029-07-31","Easy"],["DSST","Computing and Information Technology","ox","COS-1010","Scientific Knowledge / Business","3","2029-07-31","Moderate"],["DSST","Management Information Systems","ox","CIS-2010","Scientific Knowledge / Business","3","2029-07-31","Difficult"],["DSST","Money and Banking","ox","ECO-3320","Business Administration","3","2025-10-31"],["DSST","Personal Finance","ox","BUE-1010","Free elective only","3","2025-10-31","Easy"],["DSST","Principles of Finance","ox","FIN-2000","Business Administration","3","2026-11-30","Difficult"],["DSST","Technical Writing","ox","ENG-2010","Free elective only","3","2026-11-30"],["DSST","Ethics in Technology","ox","ETH-2300","Ethical Leadership / Humanities","3","2029-03-31","Easy"],["DSST","Fundamentals of Cybersecurity","ox","CIS-2440","Scientific Knowledge","3","2026-11-30","Difficult"],["DSST","Criminal Justice","ox","CRJ-1020","Social Sciences","3","2026-11-30"],["DSST","Foundations of Education","ox","EDU-1020","Free elective only","3","2029-03-31"],["DSST","Fundamentals of Counseling","ox","COU-2620","Social Sciences","3","2026-11-30"],["DSST","Introduction to Law Enforcement","ox","CRJ-1010","Social Sciences","3","2029-03-31"],["DSST","Substance Abuse","ox","SOS-1040","Social Sciences","3","2029-07-31"],["DSST","Health and Human Development","ox","HEA-1030","Free elective only","3","2029-07-31"]],"pref":["Principles of Supervision","Principles of Management","Principles of Public Speaking","College Composition (with essay)","College Algebra","College Mathematics","Introductory Sociology","Introductory Psychology","Analyzing and Interpreting Literature","Environmental Science","Natural Sciences","Astronomy"],"dup":[["Biology","Natural Sciences","Principles of Physical Science I"],["College Composition (with essay)","College Composition Modular"]]};
+var PREF=XD.pref,DUPG=XD.dup;
+var TODAY=new Date();
+var EXAMS=XD.x.map(function(r){
+  var expired=r[6]&&new Date(r[6]+"T23:59:59")<TODAY;
+  return {t:r[0],n:r[1],a:r[2],code:r[3]||"",cr:r[5]||"",diff:r[7]||"",sub:r[8]||"",
+    tesu:!r[3]?"none":(expired?"check":"yes")};
+});
+function examsFor(a){
+  var list=EXAMS.filter(function(e){return e.a===a;});
+  list.sort(function(x,y){var i=PREF.indexOf(x.n),j=PREF.indexOf(y.n);i=i<0?99:i;j=j<0?99:j;if(i!==j)return i-j;if(x.t!==y.t)return x.t==="CLEP"?-1:1;return 0;});
+  return list;
 }
+
+/* ---------- build the view model ---------- */
+var SUG={wc:"CLEP College Composition",oc:"DSST Principles of Public Speaking",ma:"CLEP College Mathematics",hu:"CLEP Analyzing & Interpreting Literature",ss:"CLEP Introductory Sociology"};
+var GENAME={wc:"Written Communication",oc:"Oral Communication",ma:"Mathematics",hu:"Humanities",ss:"Social Sciences"};
+function gradeOut(g){return (!g||g==="P"||g==="--")?"":g;}
+function courseRow(c,ind){
+  var src=source(c.org),name=title(afterCode(c.req));
+  if(kindOf(src)!=="af"&&c.crs){var t=title(afterCode(c.crs));if(t)name=t;}
+  return {k:"c",ind:ind,name:name,src:src,cr:c.hasEarn?fmt(c.earn):"",grade:gradeOut(c.grade)};
+}
+function needRow(name,ind,text,kind,n){return {k:"n",ind:ind,name:name,src:text,srcKind:kind,need:n};}
 function model(A){
-  var rows=[],S=A.sec,skill=parseInt(A.skill,10)||0,sug=[],examHrs=0;
+  var rows=[],S=A.sec,skill=parseInt(A.skill,10)||0,examHrs=0,todo=[];
   function need(s){return s?Math.max(0,s.r-s.e):0;}
-  function secRow(label,s,k,opts){
-    opts=opts||{};var n=opts.need!=null?opts.need:need(s);
-    rows.push({k:k||"s",ind:k==="b"?2:1,name:label,src:opts.src||"",sug:opts.sug||"",note:opts.note||"",earn:s?fmt(s.e):"",reqd:s?(opts.reqd||s.reqText):"",still:n>0?fmt(n):"met"});
-  }
-  // exam hours already on file (skip the institutional list, which repeats other rows)
+  function head(name,s,k,opts){opts=opts||{};rows.push({k:k||"s",ind:k==="b"?2:1,name:name,met:opts.met!=null?opts.met:(s&&need(s)===0),src:opts.src||""});}
   ["lm","ge","pe","core","elec"].forEach(function(k){A.courses[k].forEach(function(c){if(kindOf(source(c.org))==="exam")examHrs+=c.earn;});});
 
-  // Leadership
+  /* Leadership */
   if(S.lm){
-    var nl=need(S.lm);
-    secRow("Leadership & Military Studies",S.lm,"s",{sug:nl>0?"ALS fills this. Or DSST Principles of Supervision":""});
+    var nl=need(S.lm);head("Leadership & Military Studies",S.lm);
+    if(nl>0){rows.push(needRow("Remaining leadership hours",2,"ALS fills this, or DSST Principles of Supervision","sug",nl));todo.push({k:"lm",need:nl});}
     A.courses.lm.forEach(function(c){rows.push(courseRow(c,3));});
   }
-  // General Education
-  var geMissing=0,geNeedHrs=0,geShort=S.ge?need(S.ge):0;
+  /* General Education */
+  var geShort=S.ge?need(S.ge):0,geExams=0;
   if(S.ge){
-    secRow("General Education",S.ge,"s");
-    var byArea={};A.courses.ge.forEach(function(c){var m=/^GE\d{3}/.exec(c.req);var code=m?m[0]:"";(byArea[code]=byArea[code]||[]).push(c);});
+    head("General Education",S.ge);
+    var by={};A.courses.ge.forEach(function(c){var m=/^GE\d{3}/.exec(c.req);var code=m?m[0]:"";(by[code]=by[code]||[]).push(c);});
+    var missing=[],areaRows=[];
     GE.forEach(function(g){
-      var list=(byArea[g[1]]||[]).filter(function(c){return c.hasEarn;});
-      var got=list.reduce(function(a,c){return a+c.earn;},0),n=Math.max(0,3-got);
-      if(!list.length){
-        if(geShort<=0)return; /* section already met: CCAF does not list empty areas */
-        geMissing++;geNeedHrs+=n;rows.push({k:"a",ind:2,name:g[2],src:"",sug:SUG[g[0]],earn:"",reqd:"3",still:fmt(n)});return;}
+      var list=(by[g[1]]||[]).filter(function(c){return c.hasEarn;});
+      if(!list.length){if(geShort>0)missing.push(g[0]);return;}
       list.forEach(function(c,i){
-        var src=source(c.org),t=title(afterCode(c.crs||c.req));
-        rows.push({k:"a",ind:2,name:i===0?g[2]+": "+t:" + "+t,src:src,earn:fmt(c.earn),reqd:i===0&&geShort>0?"3":"",still:i===0&&geShort>0?(n>0?fmt(n):"met"):"",grade:gradeOut(c.grade)});
+        var t=title(afterCode(c.crs||c.req));
+        areaRows.push({k:"c",ind:2,name:i===0?g[2]+": "+t:" + "+t,src:source(c.org),cr:fmt(c.earn),grade:gradeOut(c.grade)});
       });
-      if(n>0&&geShort>0){geMissing++;geNeedHrs+=n;}
     });
-    // any GE rows that did not match an area code
-    A.courses.ge.forEach(function(c){if(!/^GE\d{3}/.test(c.req)&&c.hasEarn)rows.push(courseRow(c,2));});
+    A.courses.ge.forEach(function(c){if(!/^GE\d{3}/.test(c.req)&&c.hasEarn)areaRows.push(courseRow(c,2));});
+    var missHrs=missing.length*3;
+    if(geShort>0&&missing.length&&missHrs<=geShort){
+      missing.forEach(function(k){rows.push(needRow(GENAME[k],2,SUG[k],"sug",3));todo.push({k:k,need:3});});
+      if(geShort>missHrs){rows.push(needRow("Remaining general education hours",2,"Any area below; extra hours count","note",geShort-missHrs));todo.push({k:"gex",need:geShort-missHrs});}
+      geExams=missing.length+Math.ceil((geShort-missHrs)/3);
+    }else if(geShort>0){
+      rows.push(needRow("Remaining general education hours",2,missing.length?"Any of: "+missing.map(function(k){return GENAME[k];}).join(", "):"Ask your advisor which area","note",geShort));
+      if(missing.length)missing.forEach(function(k){todo.push({k:k,need:0,either:true});});
+      todo.push({k:"gex",need:geShort,areas:missing});
+      geExams=Math.ceil(geShort/3);
+    }
+    areaRows.forEach(function(r){rows.push(r);});
   }
-  // Program Electives
+  /* Program Electives */
   var peNeed=0;
   if(S.pe){
-    peNeed=need(S.pe);var nEx=Math.ceil(peNeed/3);
-    secRow("Program Electives",S.pe,"s",{sug:peNeed>0?nEx+(nEx===1?" exam":" exams")+", e.g. DSST Environmental Science":""});
+    peNeed=need(S.pe);head("Program Electives",S.pe);
+    if(peNeed>0){rows.push(needRow("Remaining elective hours",2,"e.g. DSST Environmental Science (3 hrs each)","sug",peNeed));todo.push({k:"pe",need:peNeed});}
     A.courses.pe.forEach(function(c){rows.push(courseRow(c,3));});
   }
-  // Institutional
+  /* Institutional */
   if(S.inst){
     var kinds=[];A.courses.inst.forEach(function(c){var s=source(c.org).split(" · ")[0];var w={"AF school":"tech school","Transfer":"transfer courses","Distance course":"distance courses","Upgrade training":"upgrade training","CLEP exam":"exams","DSST exam":"exams"}[s]||s;if(kinds.indexOf(w)<0)kinds.push(w);});
-    var srcTxt=kinds.length?kinds.join(", ").replace(/, ([^,]*)$/," and $1"):"";
-    srcTxt=srcTxt.charAt(0).toUpperCase()+srcTxt.slice(1);
-    secRow("Institutional Courses",S.inst,"s",{src:srcTxt,reqd:S.inst.reqText,note:"Same courses as above, counted once more for this check."});
+    var st=kinds.length?kinds.join(", ").replace(/, ([^,]*)$/," and $1"):"";st=st.charAt(0).toUpperCase()+st.slice(1);
+    var ni=need(S.inst);
+    head("Institutional Courses",S.inst,"s",{src:st});
+    if(ni>0)rows.push(needRow("Remaining institutional hours",2,"Air Force courses count; ask base training","note",0));
   }
-  // Technical
+  /* Technical */
+  var teNeed=0;
   if(S.te){
-    var tn=need(S.te);
-    var tsug=tn>0?(skill<5?"Not by exam: 5-level upgrade training usually fills this":(skill===5?"Not by exam: 7-level upgrade training may cover it":"Not by exam: ask base training what counts")):"";
-    secRow("Technical Education",S.te,"s",{note:tsug});
-    if(S.core){secRow("Technical Core",S.core,"b",{need:Math.max(0,9-S.core.e)});A.courses.core.forEach(function(c){rows.push(courseRow(c,3));});}
-    if(S.elec){secRow("Technical Electives",S.elec,"b",{need:0});A.courses.elec.forEach(function(c){rows.push(courseRow(c,3));});}
+    teNeed=need(S.te);
+    var coreNeed=S.core?Math.max(0,9-S.core.e):0,ugtNeed=Math.max(0,teNeed-coreNeed);
+    var allTech=A.courses.core.concat(A.courses.elec).map(function(c){return c.req.toUpperCase();}).join("|");
+    var has5=/JOURNEYMAN|UGT5/.test(allTech),has7=/CRAFTSMAN|UGT7/.test(allTech);
+    head("Technical Education",S.te,"s",{met:teNeed===0});
+    if(S.core){
+      head("Technical Core",S.core,"b",{met:coreNeed===0});
+      A.courses.core.forEach(function(c){rows.push(courseRow(c,3));});
+      if(coreNeed>0)rows.push(needRow("Remaining core hours",3,"Not by exam · ask base training","note",coreNeed));
+    }
+    if(S.elec){head("Technical Electives",S.elec,"b",{met:false});A.courses.elec.forEach(function(c){rows.push(courseRow(c,3));});}
+    var left=ugtNeed,ugNames=[];
+    if(left>0&&!has5){
+      var n5=Math.min(left,9);left-=n5;
+      rows.push(needRow("Journeyman Upgrade Training (5-level)",3,skill<5?"Not by exam \u00b7 posts 9 when you make 5-level":"Not posted yet \u00b7 ask base training to post it","note",n5));ugNames.push(skill<5?"j":"jmissing");
+    }
+    if(left>0&&!has7){
+      var n7=Math.min(left,6);left-=n7;
+      rows.push(needRow("Craftsman Upgrade Training (7-level)",3,"Not by exam \u00b7 posts 6 when you make 7-level","note",n7));ugNames.push("c");
+    }
+    if(left>0){rows.push(needRow("Remaining technical hours",3,"Not by exam \u00b7 ask base training what counts","note",left));ugNames.push("r");}
+    if(teNeed>0)todo.push({k:"te",need:teNeed,coreNeed:coreNeed,ugtNeed:ugtNeed,ug:ugNames});
   }
-  A.extra.forEach(function(x){secRow(title(x.name),x,"s");});
+  A.extra.forEach(function(x){head(title(x.name),x,"s");});
+  var unused=A.courses.unused.filter(function(c){return c.hasEarn;}).map(function(c){return courseRow(c,3);});
 
   var blocks=[["Leadership & Military Studies",S.lm],["General Education",S.ge],["Program Electives",S.pe],["Technical Education",S.te]].filter(function(b){return b[1];});
   var tot={e:0,r:0,n:0};blocks.forEach(function(b){tot.e+=Math.min(b[1].e,b[1].r);tot.r+=b[1].r;tot.n+=need(b[1]);});
-  var exams=Math.min(geMissing,Math.ceil(geShort/3))+Math.ceil(peNeed/3);
-  return {rows:rows,blocks:blocks.map(function(b){return {name:b[0],e:fmt(b[1].e),r:fmt(b[1].r),n:need(b[1])};}),tot:tot,exams:exams,examHrs:examHrs,skill:skill,geNeedHrs:geNeedHrs,peNeed:peNeed,
-    unused:A.courses.unused.filter(function(c){return c.hasEarn;}).map(function(c){return courseRow(c,3);})};
+  var exams=geExams+Math.ceil(peNeed/3)+(S.lm&&need(S.lm)>0?Math.ceil(need(S.lm)/3):0);
+  return {rows:rows,unused:unused,todo:todo,blocks:blocks.map(function(b){return {name:b[0],e:fmt(b[1].e),r:fmt(b[1].r),n:need(b[1])};}),tot:tot,exams:exams,examHrs:examHrs,skill:skill};
 }
 
 /* ---------- render ---------- */
 var hideId=false,last=null;
+function pill(n,big){return el("span",big?"pill big":"pill",fmt(n));}
 function render(A){
   last=A;
-  var M=model(A),sheet=document.getElementById("sheet");
-  sheet.textContent="";sheet.hidden=false;
+  var M=model(A),wrap=document.getElementById("sheet");
+  wrap.textContent="";wrap.hidden=false;
   document.getElementById("printBtn").disabled=false;
+  var p1=el("section","pg");wrap.appendChild(p1);
 
+  /* header: identity + summary */
   var top=el("div","s-top");
-  // header box
-  var hb=el("div","s-hdr");
-  var skillMet=M.skill>=5;
+  var id=el("div","s-id");
+  id.appendChild(el("div","s-kick","CCAF DEGREE AUDIT · SIMPLIFIED"));
+  id.appendChild(el("div","s-name",hideId?"(name hidden)":(A.name||"—")));
+  if(!hideId&&A.num)id.appendChild(el("div","s-sub","Student no. "+A.num));
   var cat=(A.catalog||"").replace(/\s*Catalog Version/i,"");
   var deg=/Associate of Applied Science/i.test(A.degree)?"AAS":A.degree;
-  [["Student:",hideId?"(hidden)":A.name],["Program:",A.prog],["Student no.:",hideId?"(hidden)":A.num],["Catalog:",[cat,deg].filter(Boolean).join(" · ")],
-   ["AFSC check:",A.afsc,A.afsc?"Met":""],["Skill level:",A.skill,A.skill?(skillMet?"Met":"Need 5-level"):""],["Term:",(A.term||"").replace(/Academic Year/i,"AY")],["Burned/unused:",[num(A.burned),num(A.unusedCount)].join(" / ")]]
-  .forEach(function(f){
-    var d=el("div","s-f");d.appendChild(el("span","s-l",f[0]));var v=el("span","s-v",f[1]||"—");
-    if(f[2]){v.appendChild(document.createTextNode(" · "));v.appendChild(el("b",f[2]==="Met"?"ok":"bad",f[2]));}
-    d.appendChild(v);hb.appendChild(d);
-  });
-  top.appendChild(hb);
+  id.appendChild(el("div","s-line",[A.prog,deg,cat?cat+" catalog":""].filter(Boolean).join(" · ")));
+  var af=el("div","s-line",[A.afsc?"AFSC "+A.afsc:"",A.skill?A.skill+"-level":""].filter(Boolean).join(" · ")+" · ");
+  af.appendChild(el("b",M.skill>=5?"ok":"bad",M.skill>=5?"Met":"Need 5-level"));id.appendChild(af);
+  var bu=num(A.burned),un=num(A.unusedCount);
+  if(bu||un)id.appendChild(el("div","s-sub","Burned credits "+bu+" · Unused credits "+un));
+  top.appendChild(id);
 
-  // summary
-  var sw=el("div","s-sumwrap");var st=el("table","s-sum");
-  var th=el("thead"),tr=el("tr");[["Degree Summary (CRH)","l"],["Earned","r"],["Req.","r"],["Need","r"]].forEach(function(h){var c=el("th",h[1],h[0]);c.scope="col";tr.appendChild(c);});th.appendChild(tr);st.appendChild(th);
+  var sw=el("div","s-sumwrap"),stb=el("table","s-sum");
+  var th=el("thead"),tr=el("tr");[["Degree Summary (CRH)","l"],["Earned","r"],["Req.","r"],["Need","r"]].forEach(function(h){var c=el("th",h[1],h[0]);c.scope="col";tr.appendChild(c);});th.appendChild(tr);stb.appendChild(th);
   var tb=el("tbody");
-  M.blocks.forEach(function(b){var r=el("tr");var h=el("th","l",b.name);h.scope="row";r.appendChild(h);r.appendChild(el("td","r",b.e));r.appendChild(el("td","r",b.r));r.appendChild(el("td","r "+(b.n>0?"bad":""),b.n>0?fmt(b.n):"—"));tb.appendChild(r);});
-  st.appendChild(tb);
-  var tf=el("tfoot"),fr=el("tr");var fh=el("th","l","Degree total");fh.scope="row";fr.appendChild(fh);fr.appendChild(el("td","r",fmt(M.tot.e)));fr.appendChild(el("td","r",fmt(M.tot.r)));fr.appendChild(el("td","r "+(M.tot.n>0?"bad":"ok"),M.tot.n>0?fmt(M.tot.n):"Done"));tf.appendChild(fr);st.appendChild(tf);
-  sw.appendChild(st);
-  var line="";
-  if(M.exams>0)line="Suggested exams to finish: "+M.exams+" ("+(M.exams*3)+" CRH) · Exam credit on file: "+fmt(M.examHrs)+" of 30 max";
-  else line="Exam credit on file: "+fmt(M.examHrs)+" of 30 max";
+  M.blocks.forEach(function(b){var r=el("tr");var h=el("th","l",b.name);h.scope="row";r.appendChild(h);r.appendChild(el("td","r ok",b.e));r.appendChild(el("td","r",b.r));r.appendChild(el("td","r "+(b.n>0?"bad":""),b.n>0?fmt(b.n):"—"));tb.appendChild(r);});
+  stb.appendChild(tb);
+  var tf=el("tfoot"),fr=el("tr");var fh=el("th","l","Degree total");fh.scope="row";fr.appendChild(fh);fr.appendChild(el("td","r ok",fmt(M.tot.e)));fr.appendChild(el("td","r",fmt(M.tot.r)));
+  var fn=el("td","r");if(M.tot.n>0)fn.appendChild(pill(M.tot.n,true));else fn.appendChild(el("b","ok","Done"));fr.appendChild(fn);tf.appendChild(fr);stb.appendChild(tf);
+  sw.appendChild(stb);
+  var line=(M.exams>0?M.exams+(M.exams===1?" exam":" exams")+" could finish this. Options on page 2. · ":(M.tot.n>0?"Options on page 2. · ":""))+"Exam credit used: "+fmt(M.examHrs)+" of 30 max";
   sw.appendChild(el("div","s-sug",line));
-  if(M.examHrs+M.exams*3>30)sw.appendChild(el("div","s-warn","That is more than the 30-hour exam limit. ALS, upgrade training or college classes need to cover the rest."));
-  if(!skillMet&&A.skill)sw.appendChild(el("div","s-warn","Graduation also needs a 5-skill level."));
-  top.appendChild(sw);
-  sheet.appendChild(top);
+  if(M.examHrs+M.exams*3>30)sw.appendChild(el("div","s-warn","More than CCAF's 30-hour exam limit. ALS, upgrade training or college classes need to cover the rest."));
+  top.appendChild(sw);p1.appendChild(top);
 
-  // main table
+  /* main table */
   var t=el("table","s-t");
-  var cols=[["Requirement / Course","33%","l"],["Source / Suggested Exam","35%","l"],["Earned","8%","r"],["Required","8%","r"],["Still Needed","9%","r"],["Grade","7%","c"]];
+  var cols=[["Requirement / Course","43%","l"],["Source / Suggested Exam","40%","l"],["Credits","10%","r"],["Grade","7%","c"]];
   var h2=el("thead"),hr=el("tr");cols.forEach(function(c){var x=el("th",c[2],c[0]);x.scope="col";x.style.width=c[1];hr.appendChild(x);});h2.appendChild(hr);t.appendChild(h2);
   var b2=el("tbody");
-  function addRow(R){
-    var tr=el("tr","k-"+R.k+(R.still&&R.still!=="met"?" need":""));
-    var n=el("th","l",R.name);n.scope="row";n.style.paddingLeft=(R.ind*14-4)+"px";tr.appendChild(n);
+  function add(R){
+    var tr=el("tr","k-"+R.k);
+    var n=el("th","l");n.scope="row";n.style.paddingLeft=(R.ind*14-4)+"px";n.appendChild(document.createTextNode(R.name));
+    if((R.k==="s"||R.k==="b")&&R.met)n.appendChild(el("span","met","Met"));
+    tr.appendChild(n);
     var s=el("td","l");
-    if(R.sug){s.appendChild(el("span","sug",R.sug));}
-    else if(R.note){s.appendChild(el("span","note",R.note));}
-    else if(R.src){s.appendChild(el("span",R.k==="c"?"src":"src strong",R.src));}
-    if(R.note&&R.src&&!R.sug){s.textContent="";s.appendChild(el("span","src strong",R.src));s.title=R.note;}
+    if(R.k==="n")s.appendChild(el("span",R.srcKind==="sug"?"sug":"note",R.src));
+    else if(R.src)s.appendChild(el("span",R.k==="c"?"src":"src strong",R.src));
     tr.appendChild(s);
-    tr.appendChild(el("td","r",R.earn||""));
-    tr.appendChild(el("td","r",R.reqd||""));
-    var st=el("td","r");if(R.still==="met")st.appendChild(el("b","ok","Met"));else if(R.still)st.appendChild(el("b","bad",R.still));tr.appendChild(st);
+    var c=el("td","r");
+    if(R.k==="n"&&R.need>0)c.appendChild(pill(R.need));else if(R.cr)c.appendChild(el("span","earn",R.cr));
+    tr.appendChild(c);
     tr.appendChild(el("td","c",R.grade||""));
     b2.appendChild(tr);
   }
-  M.rows.forEach(addRow);
-  if(M.unused.length){addRow({k:"s",ind:1,name:"Unused credit (on file, not counting)",src:"",earn:"",reqd:"",still:""});M.unused.forEach(addRow);}
-  t.appendChild(b2);
-  var f2=el("tfoot"),f2r=el("tr");var f2h=el("th","l","Degree total");f2h.scope="row";f2r.appendChild(f2h);f2r.appendChild(el("td",""));f2r.appendChild(el("td","r",fmt(M.tot.e)));f2r.appendChild(el("td","r",fmt(M.tot.r)));var f2s=el("td","r");f2s.appendChild(el("b",M.tot.n>0?"bad":"ok",M.tot.n>0?fmt(M.tot.n):"Done"));f2r.appendChild(f2s);f2r.appendChild(el("td",""));f2.appendChild(f2r);t.appendChild(f2);
-  sheet.appendChild(t);
+  M.rows.forEach(add);
+  if(M.unused.length){add({k:"s",ind:1,name:"Unused credit (on file, not counting)"});M.unused.forEach(add);}
+  t.appendChild(b2);p1.appendChild(t);
 
   var foot=el("div","s-foot");
-  foot.appendChild(el("div","s-title","Simplified CCAF Degree Audit"));
   var k=el("div","s-key");
-  k.appendChild(el("span","",""));k.lastChild.appendChild(el("i","sw"));k.lastChild.appendChild(document.createTextNode("Pink = hours still needed"));
-  ["All credit in semester hours (CRH)","Blank grade = Pass"].forEach(function(x){k.appendChild(el("span","",x));});
+  var k1=el("span");k1.appendChild(el("i","sw"));k1.appendChild(document.createTextNode("Pink row = needs filling"));k.appendChild(k1);
+  var k2=el("span");k2.appendChild(el("span","earn","3"));k2.appendChild(document.createTextNode(" earned"));k.appendChild(k2);
+  var k3=el("span");k3.appendChild(pill(3));k3.appendChild(document.createTextNode(" still needed"));k.appendChild(k3);
+  k.appendChild(el("span","","Credits in semester hours (CRH)"));
+  k.appendChild(el("span","","Blank grade = Pass"));
   k.appendChild(el("span","sug","Blue italic = suggested exam; confirm on CCAF's exam list"));
-  k.appendChild(el("span","s-un","Unofficial. Made from your AFVEC audit on "+new Date().toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"})+". Your official audit is the real answer."));
-  foot.appendChild(k);sheet.appendChild(foot);
+  foot.appendChild(k);
+  foot.appendChild(el("div","s-un","Unofficial. Made from your AFVEC audit on "+new Date().toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"})+". Your official audit is the real answer."+(M.tot.n>0?" · Page 1 of 2":"")));
+  p1.appendChild(foot);
+
+  if(M.tot.n>0){
+    for(var mx=6;mx>=1;mx--){
+      var p2=page2(A,M,mx);wrap.appendChild(p2);
+      p2.style.minHeight="0px";var h=p2.scrollHeight;p2.style.minHeight="";if(h<=1040||mx===1)break;
+      wrap.removeChild(p2);
+    }
+  }
   document.getElementById("status").textContent="Done. Check it against your audit, then print or save it as a PDF.";
+}
+
+/* ---------- page 2: ways to finish ---------- */
+function examTable(list,max){
+  var t=el("table","x"),th=el("thead","zero"),tr=el("tr");
+  [["Exam","58%"],["Difficulty","14%"],["Also counts at TESU","28%"]].forEach(function(h){var c=el("th","xh",h[0]);c.scope="col";c.style.width=h[1];tr.appendChild(c);});
+  th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  list.slice(0,max).forEach(function(e){
+    var r=el("tr");var n=el("th","e",e.t+" "+e.n);n.scope="row";n.style.width="58%";r.appendChild(n);
+    var d=el("td","e dif",e.diff||"");d.style.width="14%";r.appendChild(d);
+    var c=el("td","e");c.style.width="28%";
+    if(e.tesu==="yes")c.appendChild(el("span","ok2","Yes · "+e.cr+" cr"));
+    else if(e.tesu==="check")c.appendChild(el("span","tchk","Check with TESU"));
+    else c.appendChild(el("span","dif","No match"));
+    r.appendChild(c);tb.appendChild(r);
+  });
+  t.appendChild(tb);return t;
+}
+function dupNote(list){
+  var names=list.map(function(e){return e.n;}),out=[];
+  DUPG.forEach(function(g){var hit=g.filter(function(n){return names.indexOf(n)>-1;});if(hit.length>1)out.push(hit.join(" and ")+" overlap, so CCAF credits only one of them.");});
+  return out.join(" ");
+}
+function block(title,rightText,need,content,note){
+  var b=el("div","blk"),h=el("div","blk-h");
+  h.appendChild(el("h2","",title));
+  var r=el("div","blk-r",rightText+" ");r.appendChild(pill(need));h.appendChild(r);
+  b.appendChild(h);if(content)b.appendChild(content);
+  if(note){var n=el("div","blk-n");n.innerHTML=note;b.appendChild(n);}
+  return b;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function page2(A,M,MAX){
+  var p=el("section","pg pg2");
+  var top=el("div","p2-top"),l=el("div");
+  l.appendChild(el("div","s-kick","CCAF DEGREE AUDIT · SIMPLIFIED · PAGE 2"));
+  l.appendChild(el("h1","p2-h","Ways to finish"));
+  l.appendChild(el("div","p2-sub","Exams that fill what "+(hideId||!A.name?"you":A.name)+" still need"+(hideId||!A.name?"":"s")+". DANTES pays for your first try at each one."));
+  top.appendChild(l);
+  var r=el("div","p2-need","Still needed: ");r.appendChild(pill(M.tot.n,true));top.appendChild(r);
+  p.appendChild(top);
+  var cap=el("div","p2-cols");["Exam","Difficulty","Also counts at TESU"].forEach(function(x){cap.appendChild(el("span","",x));});p.appendChild(cap);
+  M.todo.forEach(function(td){
+    var list,more,note="";
+    if(GENAME[td.k]&&!td.either){
+      list=examsFor(td.k);more=list.length-MAX;
+      var subs=list.slice(0,MAX).filter(function(e){return e.sub;}).map(function(e){return esc(e.n)+": "+esc(e.sub)+".";});
+      note=subs.join(" ")+(more>0?(subs.length?" ":"")+more+" more "+GENAME[td.k].toLowerCase()+(more===1?" exam is":" exams are")+" in the Exam Finder.":"")+(td.k==="oc"?" A college speech course also works.":"");
+      p.appendChild(block(GENAME[td.k],"needs",td.need,examTable(list,MAX),note));
+    }else if(td.k==="gex"){
+      var areas=td.areas&&td.areas.length?td.areas:[];
+      list=[];areas.forEach(function(a){list=list.concat(examsFor(a).slice(0,3));});
+      note=areas.length?"Any of these areas can fill the hours: "+areas.map(function(a){return esc(GENAME[a]);}).join(", ")+".":"Extra general education hours from any area count here.";
+      p.appendChild(block("General Education","needs",td.need,list.length?examTable(list,MAX):null,note));
+    }else if(td.k==="lm"){
+      list=examsFor("lm");
+      p.appendChild(block("Leadership & Military Studies","needs",td.need,examTable(list,MAX),"Airman Leadership School usually fills this block."+(list.length>MAX?" "+(list.length-MAX)+(list.length-MAX===1?" more is":" more are")+" in the Exam Finder.":"")));
+    }else if(td.k==="pe"){
+      list=examsFor("pe");
+      note="Extra exams from the other lists can count here too. "+dupNote(list.slice(0,MAX))+(list.length>MAX?" "+(list.length-MAX)+(list.length-MAX===1?" more is":" more are")+" in the Exam Finder.":"");
+      p.appendChild(block("Program Electives","3 hours per exam · needs",td.need,examTable(list,MAX),note));
+    }else if(td.k==="te"){
+      var bits=["<b>Not by exam.</b>"],ug=td.ug||[];
+      if(ug.indexOf("jmissing")>-1)bits.push("Your audit has no Journeyman (5-level) upgrade training line. Ask base training to post it; it is worth 9 technical hours.");
+      if(ug.indexOf("j")>-1)bits.push("Journeyman (5-level) upgrade training posts 9 technical hours.");
+      if(ug.indexOf("c")>-1)bits.push("Craftsman (7-level) upgrade training posts 6 more.");
+      if(td.coreNeed>0)bits.push("Technical core hours ("+fmt(td.coreNeed)+" needed) only come from Air Force courses. Ask base training what is available.");
+      if(ug.indexOf("r")>-1)bits.push("For the rest, ask base training what else counts as technical credit.");
+      p.appendChild(block("Technical Education","needs",td.need,null,bits.join(" ")));
+    }
+  });
+  var how=el("div","how");
+  [["1. Register.","CLEP at clep.collegeboard.org, DSST at getcollegecredit.com."],["2. Test free.","Your first attempt is DANTES-funded, at the JBMDL test center or online."],["3. Send scores to CCAF.","Have College Board or Prometric send the score report."],["4. Limits.","CCAF counts up to 30 exam hours. Retakes wait 3 months (CLEP) or 30 days (DSST) and are on you."]]
+  .forEach(function(x){var d=el("div");d.appendChild(el("b","",x[0]));d.appendChild(document.createTextNode(" "+x[1]));how.appendChild(d);});
+  p.appendChild(how);
+  p.appendChild(el("div","s-un","Full list: humpg.github.io/exam-finder · Confirm exams with your advisor before testing. · Page 2 of 2"));
+  return p;
 }
 
 /* ---------- reading the file ---------- */
