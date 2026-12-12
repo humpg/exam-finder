@@ -539,7 +539,7 @@ function dupNote(list){
 function block(title,rightText,need,content,note){
   var b=el("div","blk"),h=el("div","blk-h");
   h.appendChild(el("h2","",title));
-  var r=el("div","blk-r","needs ");r.appendChild(pill(need));r.appendChild(document.createTextNode(" credits"+rightText));h.appendChild(r);
+  var r=el("div","blk-r","needs ");r.appendChild(pill(need));r.appendChild(document.createTextNode((need===1?" credit":" credits")+rightText));h.appendChild(r);
   b.appendChild(h);if(content)b.appendChild(content);
   if(note){var n=el("div","blk-n");n.innerHTML=note;b.appendChild(n);}
   return b;
@@ -556,8 +556,11 @@ function page2(A,M,MAX){
   var r=el("div","p2-need","Still needed: ");r.appendChild(pill(M.tot.n,true));r.appendChild(document.createTextNode(" credits"));top.appendChild(r);
   p.appendChild(top);
   var cap=el("div","p2-cols");["Exam","Difficulty","Also counts at TESU"].forEach(function(x){cap.appendChild(el("span","",x));});p.appendChild(cap);
+  var MAX0=MAX;
   M.todo.forEach(function(td){
     var list,more,note="";
+    /* never show fewer exams than the block needs */
+    MAX=Math.max(MAX0,Math.ceil((td.need||0)/3));
     if(GENAME[td.k]&&!td.either){
       list=examsFor(td.k);more=list.length-MAX;
       var subs=list.slice(0,MAX).filter(function(e){return e.sub;}).map(function(e){return esc(e.n)+": "+esc(e.sub)+".";});
