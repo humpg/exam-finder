@@ -335,7 +335,7 @@ function model(A){
   /* Leadership */
   if(S.lm){
     var nl=need(S.lm);head("Leadership & Military Studies",S.lm);
-    if(nl>0){rows.push(needRow("Remaining leadership hours",2,"ALS fills this, or DSST Principles of Supervision","sug",nl));todo.push({k:"lm",need:nl});}
+    if(nl>0){rows.push(needRow("Remaining leadership hours",2,"ALS in residence or online, or DSST Supervision","sug",nl));todo.push({k:"lm",need:nl});}
     A.courses.lm.forEach(function(c){rows.push(courseRow(c,3));});
   }
   /* General Education */
@@ -570,7 +570,7 @@ function page2(A,M,MAX){
       p.appendChild(block("General Education",exTail(td.need),td.need,list.length?examTable(list,MAX):null,note));
     }else if(td.k==="lm"){
       list=examsFor("lm");
-      p.appendChild(block("Leadership & Military Studies",exTail(td.need),td.need,examTable(list,MAX),"Airman Leadership School usually fills this block."+(list.length>MAX?" "+(list.length-MAX)+(list.length-MAX===1?" more is":" more are")+" in the Exam Finder.":"")));
+      p.appendChild(block("Leadership & Military Studies",exTail(td.need),td.need,examTable(list,MAX),"Airman Leadership School fills this block, in residence or online. In residence posts 9 credits in all, online 4; the extra goes to program electives."+(list.length>MAX?" "+(list.length-MAX)+(list.length-MAX===1?" more is":" more are")+" in the Exam Finder.":"")));
     }else if(td.k==="pe"){
       list=examsFor("pe");
       note="Extra exams from the other lists can count here too. "+dupNote(list.slice(0,MAX))+(list.length>MAX?" "+(list.length-MAX)+(list.length-MAX===1?" more is":" more are")+" in the Exam Finder.":"");
