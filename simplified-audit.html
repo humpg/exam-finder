@@ -210,7 +210,7 @@ function title(s){
     return w.charAt(0).toUpperCase()+w.slice(1);
   }).join("");
 }
-function afterCode(s){var m=/^\s*[A-Z]{2,5}\s?\d{3,5}[A-Z]?\s*-\s*(.+)$/.exec(s||"");return m?m[1]:(s||"");}
+function afterCode(s){var m=/^\s*[A-Z]{2,5}\s?\d{3,5}[A-Z]?\s*-\s*(.+)$/.exec(s||"")||/^\s*\d{1,5}\s*-\s*(.+)$/.exec(s||"");return m?m[1]:(s||"");}
 function reqLabel(s){
   s=(s||"").trim();
   var m;
@@ -228,6 +228,7 @@ function source(org,crs){
   if(/AIRMAN LEADERSHIP SCHOOL/.test(cu))return "ALS in residence";
   if(/COLLEGE BOARD|\bCLEP\b/.test(o))return "CLEP exam";
   if(/DSST|PROMETRIC|DANTES/.test(o))return "DSST exam";
+  if(/COLLEGE LEVEL TESTING/.test(o)){if(/^\s*S[A-Z]\d{3}\b/.test(cu))return "DSST exam";if(/^\s*\d{1,3}\s*-/.test(cu))return "CLEP exam";return "CLEP or DSST exam";}
   if(/LACKLAND/.test(o)&&/MABM|BMT|BASIC/.test(o))return "BMT · Lackland";
   if(/\bALS\b|M\dALS/.test(o)&&/MAXWELL/.test(o))return "ALS in residence";
   if(/UPGRADE TRAINING|\bUGT\b/.test(o))return "Upgrade training";
@@ -449,7 +450,10 @@ function render(A){
   var deg=/Associate of Applied Science/i.test(A.degree)?"AAS":A.degree;
   id.appendChild(el("div","s-line",[A.prog,deg,cat?cat+" catalog":""].filter(Boolean).join(" · ")));
   var af=el("div","s-line",[A.afsc?"AFSC "+A.afsc:"",A.skill?A.skill+"-level":""].filter(Boolean).join(" · ")+" · ");
-  af.appendChild(el("b",M.skill>=5?"ok":"bad",M.skill>=5?"Met":"Need 5-level"));id.appendChild(af);
+  var noSkill=!A.skill||!/\d/.test(A.skill);
+  if(noSkill)af.appendChild(document.createTextNode("Skill level not shown on this audit"));
+  else af.appendChild(el("b",M.skill>=5?"ok":"bad",M.skill>=5?"Met":"Need 5-level"));
+  id.appendChild(af);
   var bu=num(A.burned),un=num(A.unusedCount);
   if(bu||un)id.appendChild(el("div","s-sub","Burned credits "+bu+" · Unused credits "+un));
   top.appendChild(id);
@@ -486,9 +490,11 @@ function render(A){
     tr.appendChild(c);
     tr.appendChild(el("td","c",R.grade||""));
     b2.appendChild(tr);
+    return tr;
   }
   M.rows.forEach(add);
-  if(M.unused.length){add({k:"s",ind:1,name:"Unused credit (on file, not counting)"});M.unused.forEach(add);}
+  var unusedHead=null,unusedTr=[];
+  if(M.unused.length){unusedHead=add({k:"s",ind:1,name:"Unused credit (on file, not counting)"});unusedTr=M.unused.map(add);}
   t.appendChild(b2);p1.appendChild(t);
 
   var foot=el("div","s-foot");
@@ -501,6 +507,19 @@ function render(A){
   foot.appendChild(k);
   foot.appendChild(el("div","s-un","Unofficial. Made from your AFVEC audit on "+new Date().toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"})+". Your official audit is the real answer."+(M.tot.n>0?" · Page 1 of 2":"")));
   p1.appendChild(foot);
+
+  /* a long record must still fit one page: trim the unused-credit list first, it does not count toward the degree */
+  if(unusedTr.length){
+    p1.style.minHeight="0px";
+    var hidden=0,more=null;
+    while(p1.scrollHeight>1040&&unusedTr.length){
+      var last=unusedTr.pop();last.parentNode.removeChild(last);hidden++;
+      if(more)more.parentNode.removeChild(more);
+      if(!unusedTr.length){unusedHead.parentNode.removeChild(unusedHead);more=add({k:"s",ind:1,name:"Unused credit: "+hidden+(hidden===1?" course":" courses")+" on file, not counting. See your official audit."});}
+      else more=add({k:"c",ind:3,name:"and "+hidden+" more unused "+(hidden===1?"course":"courses"),src:"See your official audit"});
+    }
+    p1.style.minHeight="";
+  }
 
   if(M.tot.n>0){
     for(var mx=6;mx>=1;mx--){
